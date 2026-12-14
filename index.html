@@ -105,23 +105,25 @@ function pdfLines(items){
 }
 function parseInventoryRows(lines){
  const out=[];
- // Accept the different PEL item-code formats, including CM0488-0007-10-026
- // and WIP005-01000007-10-026.
  const codeRe=/\b[A-Z]{2,3}\d{3,4}-\d{4,8}-\d{2}-\d{3}\b/g;
- const legacyRe=/\b(?:[A-Z]{1,4}\d{2,8}|\d{3,12})\b/g;
  const unitRe=/\b(KGS|NOS|MTR|SET|PAD|GLN)\b/i;
+ // Legacy code is a separate column immediately after Item Code. Remove
+ // only that first token; never strip numbers that are part of the description.
+ const legacyStart=/^(?:[A-Z]{1,5}\d{2,10}|\d{3,12})\b[\s|,;:-]*/i;
  for(const raw of lines){
   const line=String(raw||'').replace(/\s+/g,' ').trim();if(!line)continue;
   const codes=[...line.matchAll(codeRe)];if(!codes.length)continue;
   for(const m of codes){
-   const tail=line.slice(m.index+m[0].length),u=unitRe.exec(tail);if(!u)continue;
-   const beforeUnit=tail.slice(0,u.index).trim();
-   let name=beforeUnit.replace(legacyRe,' ').replace(/\s+/g,' ').replace(/^[\s|,;:-]+|[\s|,;:-]+$/g,'').trim();
-   const after=tail.slice(u.index+u[0].length).trim(),nums=after.match(/-?\d[\d,]*(?:\.\d+)?/g)||[];
+   const tail=line.slice(m.index+m[0].length);
+   const u=unitRe.exec(tail);if(!u)continue;
+   let name=tail.slice(0,u.index).trim().replace(legacyStart,'').replace(/^[\s|,;:-]+|[\s|,;:-]+$/g,'').replace(/\s+/g,' ').trim();
+   const after=tail.slice(u.index+u[0].length).trim();
+   const nums=after.match(/-?\d[\d,]*(?:\.\d+)?/g)||[];
    if(nums.length<4)continue;
    const vals=nums.slice(-4).map(v=>Number(v.replace(/,/g,'')));
    if(vals.some(v=>!Number.isFinite(v)))continue;
-   if(!name)name='Description pending review';
+   // Skip rows with no usable description rather than importing a fake name.
+   if(!name)continue;
    out.push({code:m[0],name,unit:u[0].toUpperCase(),opening:vals[0],received:vals[1],issued:vals[2],closing:vals[3]});
   }
  }
