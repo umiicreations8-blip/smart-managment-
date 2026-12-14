@@ -499,6 +499,7 @@ tbody tr:hover{background:rgba(215,226,234,.055)!important}
 
 
 /* Swipe-first mobile navigator with an animated fingertip gesture cue */
+.page-stepper{touch-action:pan-y!important}
 .stepper-center{position:relative!important;cursor:pointer}
 .stepper-pages{
   display:none;grid-column:1/-1;align-items:center;gap:8px;
