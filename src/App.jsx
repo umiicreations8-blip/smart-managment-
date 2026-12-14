@@ -1,0 +1,93 @@
+import React, { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import legacyMarkup from './legacyMarkup.html?raw';
+import legacyLogic from './legacy.js?raw';
+
+function inferToastType(message) {
+  const value = String(message || '').toLowerCase();
+  if (/error|failed|not found|insufficient|already exists|valid quantity|allow pop-ups/.test(value)) return 'error';
+  if (/delete|permanent|warning|waqai/.test(value)) return 'warning';
+  if (/saved|success|complete|uploaded|issue saved|received record saved/.test(value)) return 'success';
+  return 'info';
+}
+
+export default function App() {
+  const [toasts, setToasts] = useState([]);
+  const [confirmation, setConfirmation] = useState(null);
+
+  useEffect(() => {
+    const originalAlert = window.alert;
+    const onToast = (event) => {
+      const message = String(event.detail?.message || '');
+      const type = event.detail?.type || inferToastType(message);
+      const id = `${Date.now()}-${Math.random()}`;
+      setToasts(items => [...items.slice(-2), { id, message, type }]);
+      window.setTimeout(() => setToasts(items => items.filter(item => item.id !== id)), 4600);
+    };
+    window.addEventListener('mtr:toast', onToast);
+    window.alert = (message) => window.dispatchEvent(new CustomEvent('mtr:toast', { detail: { message: String(message) } }));
+    window.mtrNotify = (message, type = 'info') => window.dispatchEvent(new CustomEvent('mtr:toast', { detail: { message, type } }));
+    window.mtrConfirm = (message) => new Promise(resolve => setConfirmation({ message: String(message), resolve }));
+
+    const runtime = document.createElement('script');
+    runtime.id = 'mtr-legacy-runtime';
+    runtime.textContent = legacyLogic;
+    document.body.appendChild(runtime);
+    return () => {
+      runtime.remove();
+      window.removeEventListener('mtr:toast', onToast);
+      window.alert = originalAlert;
+      delete window.mtrNotify;
+      delete window.mtrConfirm;
+    };
+  }, []);
+
+  const finishConfirmation = (accepted) => {
+    if (!confirmation) return;
+    confirmation.resolve(accepted);
+    setConfirmation(null);
+  };
+
+  return (
+    <>
+      <div className="react-app-host" dangerouslySetInnerHTML={{ __html: legacyMarkup }} />
+      <div className="liquid-toast-stack" aria-live="polite" aria-atomic="false">
+        <AnimatePresence initial={false}>
+          {toasts.map(toast => (
+            <motion.div key={toast.id} className={`liquid-toast toast-${toast.type}`}
+              initial={{ opacity: 0, y: -18, scale: 0.94, filter: 'blur(8px)' }}
+              animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
+              exit={{ opacity: 0, x: 34, scale: 0.96, filter: 'blur(8px)' }}
+              transition={{ type: 'spring', stiffness: 360, damping: 28 }} role="status">
+              <span className="toast-orb" aria-hidden="true">{toast.type === 'success' ? '✓' : toast.type === 'error' ? '!' : toast.type === 'warning' ? '◇' : 'i'}</span>
+              <span className="toast-copy">{toast.message}</span>
+              <button className="toast-close" onClick={() => setToasts(items => items.filter(item => item.id !== toast.id))} aria-label="Dismiss notification">×</button>
+              <span className="toast-timer" />
+            </motion.div>
+          ))}
+        </AnimatePresence>
+      </div>
+      <AnimatePresence>
+        {confirmation && (
+          <motion.div className="liquid-modal-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+            <motion.section className="liquid-modal" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title"
+              initial={{ opacity: 0, y: 24, scale: 0.94, filter: 'blur(12px)' }}
+              animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
+              exit={{ opacity: 0, y: 14, scale: 0.97, filter: 'blur(8px)' }}
+              transition={{ type: 'spring', stiffness: 300, damping: 26 }}>
+              <div className="modal-glow" />
+              <div className="modal-symbol">!</div>
+              <p className="modal-kicker">MTR MATERIAL CONTROL</p>
+              <h2 id="confirm-title">Confirm action</h2>
+              <p className="modal-message">{confirmation.message}</p>
+              <div className="modal-actions">
+                <button className="btn soft" onClick={() => finishConfirmation(false)}>Cancel</button>
+                <button className="btn modal-danger" onClick={() => finishConfirmation(true)}>Yes, continue</button>
+              </div>
+            </motion.section>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
+  );
+}
