@@ -86,8 +86,7 @@ export default function App() {
       .replace('<div class="dashgrid" style="display:none">', '<div class="dashgrid dashboard-panels">');
     if (appHost) appHost.innerHTML = dashboardMarkup;
     const detectedRoutes = { Store: 'store', Inventory: 'items', Issue: 'issue', 'Slow Moving': 'slow' };
-    const detectedCards = document.querySelectorAll('#pdfDetectedCounts .stat');
-    detectedCards.forEach(card => {
+    const decorateDetectedRows = () => document.querySelectorAll('#pdfDetectedCounts .stat').forEach(card => {
       const label = card.querySelector('.stathead')?.textContent || '';
       const name = Object.keys(detectedRoutes).find(key => label.startsWith(key + ' detected'));
       if (!name) return;
@@ -97,6 +96,10 @@ export default function App() {
       card.setAttribute('tabindex', '0');
       card.setAttribute('aria-label', 'Open ' + name + ' page');
     });
+    decorateDetectedRows();
+    const detectedRowsObserver = new MutationObserver(decorateDetectedRows);
+    const detectedRowsHost = document.getElementById('pdfDetectedCounts');
+    if (detectedRowsHost) detectedRowsObserver.observe(detectedRowsHost, { childList: true, subtree: true });
     document.getElementById('inventoryBars')?.closest('.panel')?.classList.add('dashboard-shortcut');
     const inventoryPanel = document.getElementById('inventoryBars')?.closest('.panel');
     if (inventoryPanel) { inventoryPanel.dataset.page = 'store'; inventoryPanel.setAttribute('role','button'); inventoryPanel.setAttribute('tabindex','0'); }
@@ -153,6 +156,7 @@ export default function App() {
     document.body.appendChild(runtime);
     return () => {
       runtime.remove();
+      detectedRowsObserver.disconnect();
       window.removeEventListener('mtr:toast', onToast);
       window.removeEventListener('mtr:pagechange', onPageChange);
       document.removeEventListener('pointermove', onPointerMove);
