@@ -103,35 +103,24 @@ function pdfLines(items){
  const rows=[];for(const it of sorted){let row=rows.find(r=>Math.abs(r.y-it.y)<=2.5);if(!row){row={y:it.y,parts:[]};rows.push(row);}row.parts.push(it);}
  return rows.sort((a,b)=>b.y-a.y).map(r=>r.parts.sort((a,b)=>a.x-b.x).map(p=>p.s).join(' ').replace(/\s+/g,' ').trim()).filter(Boolean);
 }
-function parseInventoryRows(lines){
- const out=[];
- const codeRe=/\b[A-Z]{2,3}\d{3,4}-\d{4,8}-\d{2}-\d{3}\b/g;
- const unitRe=/\b(KGS|NOS|MTR|SET|PAD|GLN)\b/i;
- const legacyStart=/^(?:[A-Z]{1,5}\d{2,10}|\d{3,12})\b[\s|,;:-]*/i;
- const clean=s=>String(s||'').replace(/\s+/g,' ').replace(/^[\s|,;:-]+|[\s|,;:-]+$/g,'').trim();
- for(let n=0;n<lines.length;n++){
-  const line=clean(lines[n]);if(!line)continue;
-  const codes=[...line.matchAll(codeRe)];if(!codes.length)continue;
-  for(const m of codes){
-   const tail=line.slice(m.index+m[0].length),u=unitRe.exec(tail);if(!u)continue;
-   let name=clean(tail.slice(0,u.index).replace(legacyStart,''));
-   const after=tail.slice(u.index+u[0].length).trim();
-   const nums=after.match(/-?\d[\d,]*(?:\.\d+)?/g)||[];
-   if(nums.length<4)continue;
-   const vals=nums.slice(-4).map(v=>Number(v.replace(/,/g,'')));
-   if(vals.some(v=>!Number.isFinite(v))||!name)continue;
-   // PDF descriptions can wrap onto the next extracted text line. Append
-   // nearby continuation text until the next item-code row or numeric stock row.
-   const continuation=[];
-   for(let k=n+1;k<lines.length&&k<=n+3;k++){
-    const next=clean(lines[k]);if(!next)continue;
-    if(codeRe.test(next)){codeRe.lastIndex=0;break;}codeRe.lastIndex=0;
-    if(unitRe.test(next)&&((next.match(/-?\d[\d,]*(?:\.\d+)?/g)||[]).length>=3))break;
-    if(/^(sr\.?|item code|legacy code|item description|uom|stock|printed by|page \d+)/i.test(next))break;
-    if(/[A-Za-z]/.test(next))continuation.push(next);
-   }
-   if(continuation.length)name=clean(name+' '+continuation.join(' '));
-   out.push({code:m[0],name,unit:u[0].toUpperCase(),opening:vals[0],received:vals[1],issued:vals[2],closing:vals[3]});
+function parseInventoryItems(pages){
+ const out=[],codeRe=/\b[A-Z]{2,3}\d{3,4}-\d{4,8}-\d{2}-\d{3}\b/g,unitRe=/\b(KGS|NOS|MTR|SET|PAD|GLN)\b/i;
+ for(const page of pages){
+  const items=(page.items||[]).filter(it=>it.str&&it.str.trim()).map(it=>({x:it.transform[4],y:it.transform[5],s:it.str.trim()}));
+  const codes=[];
+  for(const it of items){const m=codeRe.exec(it.s);codeRe.lastIndex=0;if(m)codes.push({x:it.x,y:it.y,code:m[0]});}
+  for(const c of codes){
+   const near=items.filter(it=>Math.abs(it.y-c.y)<=2.8);
+   const descParts=items.filter(it=>it.x>=305&&it.x<505&&Math.abs(it.y-c.y)<=8.5)
+    .filter(it=>{const nearest=codes.reduce((best,x)=>Math.abs(x.y-it.y)<Math.abs(best.y-it.y)?x:best,codes[0]);return nearest===c;})
+    .sort((a,b)=>b.y-a.y||a.x-b.x);
+   const name=descParts.map(it=>it.s).join(' ').replace(/\s+/g,' ').trim();
+   const unitItem=near.find(it=>it.x>=500&&it.x<560&&unitRe.test(it.s));
+   if(!unitItem||!name)continue;
+   const getNum=(lo,hi)=>{const found=near.filter(it=>it.x>=lo&&it.x<hi).sort((a,b)=>a.x-b.x).map(it=>it.s.match(/-?\d[\d,]*(?:\.\d+)?/)).filter(Boolean);return found.length?Number(found[0][0].replace(/,/g,'')):NaN;};
+   const vals=[getNum(560,635),getNum(635,715),getNum(715,780),getNum(780,850)];
+   if(vals.some(v=>!Number.isFinite(v)))continue;
+   out.push({code:c.code,name,unit:(unitItem.s.match(unitRe)||[])[0].toUpperCase(),opening:vals[0],received:vals[1],issued:vals[2],closing:vals[3]});
   }
  }
  const unique=new Map();out.forEach(r=>unique.set(r.code+'|'+r.unit,r));return [...unique.values()];
@@ -143,11 +132,11 @@ async function readImport(type){
   if(!window.mtrCloud||!window.mtrCloud.ready)throw Error('Firebase connect nahi hua. Page refresh karein.');
   if(!window.pdfjsLib)throw Error('PDF reader load nahi hua. Internet check karein.');
   const started=Date.now(),bytes=new Uint8Array(await file.arrayBuffer());setProgress(type,2,'Estimated time: PDF load ho gayi, pages count ho rahe hain...');
-  const pdf=await pdfjsLib.getDocument({data:bytes}).promise;let lines=[];
+  const pdf=await pdfjsLib.getDocument({data:bytes}).promise;let lines=[],pageItems=[];
   const estimate=Math.max(12,Math.ceil(pdf.numPages*1.8+bytes.length/350000));
-  for(let n=1;n<=pdf.numPages;n++){const pg=await pdf.getPage(n),tc=await pg.getTextContent();lines.push(...pdfLines(tc.items));const pct=Math.round(3+67*n/pdf.numPages),elapsed=(Date.now()-started)/1000,remaining=Math.max(1,estimate-elapsed);setProgress(type,pct,'Estimated time: '+fmtEta(remaining)+' remaining — reading page '+n+'/'+pdf.numPages);}
+  for(let n=1;n<=pdf.numPages;n++){const pg=await pdf.getPage(n),tc=await pg.getTextContent();pageItems.push({page:n,items:tc.items});lines.push(...pdfLines(tc.items));const pct=Math.round(3+67*n/pdf.numPages),elapsed=(Date.now()-started)/1000,remaining=Math.max(1,estimate-elapsed);setProgress(type,pct,'Estimated time: '+fmtEta(remaining)+' remaining — reading page '+n+'/'+pdf.numPages);}
   setProgress(type,72,'Estimated time: '+fmtEta(Math.max(2,estimate*.2))+' — parsing material rows...');
-  const rows=parseInventoryRows(lines);setProgress(type,84,'Estimated time: a few seconds — preparing full preview...');
+  const rows=parseInventoryItems(pageItems);setProgress(type,84,'Estimated time: a few seconds — preparing full preview...');
   if(!rows.length)throw Error('PDF ka text mila, lekin item code/stock columns identify nahi huay. Data import nahi kiya gaya.');
   window.pendingPdfText=window.pendingPdfText||{};window.pendingPdfText[type]={name:file.name,pages:pdf.numPages,rows};
   const preview=rows.map(r=>'<tr><td>'+esc(r.code)+'</td><td class="desc-cell" title="Tap to expand" onclick="this.classList.toggle(\'expanded\')">'+esc(r.name)+'</td><td>'+r.unit+'</td><td>'+r.opening+'</td><td>'+r.issued+'</td><td>'+r.closing+'</td></tr>').join('');
