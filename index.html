@@ -8,14 +8,14 @@
   <title>MTR • Material Control</title>
   <link rel="preconnect" href="https://www.gstatic.com" />
   <link rel="preconnect" href="https://cdnjs.cloudflare.com" />
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"><\/script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"><\/script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"><\/script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script>
     const firebaseConfig={apiKey:"AIzaSyDF1iOKUOCUNfXa7jmSmdqTUruwsmGuUQ4",authDomain:"smart-management-1c8e2.firebaseapp.com",projectId:"smart-management-1c8e2",storageBucket:"smart-management-1c8e2.firebasestorage.app",messagingSenderId:"100675812858",appId:"1:100675812858:web:2c196509237ebe26ce3843",measurementId:"G-MCXG97KH20"};
     try{firebase.initializeApp(firebaseConfig);window.mtrCloud={db:firebase.firestore(),auth:firebase.auth(),ready:false};window.mtrCloud.authReady=window.mtrCloud.auth.signInAnonymously().then(()=>{window.mtrCloud.ready=true;}).catch(e=>{window.mtrCloud.error=e.message;throw e;});}catch(e){window.mtrCloud={ready:false,error:e.message};}
-  <\/script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"><\/script>
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script>if(window.pdfjsLib){pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';}</script>
 </head>
 <body>
