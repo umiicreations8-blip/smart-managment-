@@ -606,3 +606,39 @@ tbody tr:hover{background:rgba(215,226,234,.055)!important}
 }
 .stepper-pages button:focus-visible{outline:0!important}
 .stepper-pages button:active{transform:scale(.96)!important}
+
+
+/* Universal liquid water-drop feedback for every actionable control */
+button,.btn,.dashboard-shortcut{position:relative!important;overflow:hidden!important;isolation:isolate}
+button,.btn{ -webkit-tap-highlight-color:transparent!important }
+.global-water-ripple{
+  position:absolute!important;z-index:20!important;display:block!important;
+  width:18px!important;height:18px!important;border-radius:50%!important;
+  pointer-events:none!important;transform:translate(-50%,-50%) scale(.1)!important;
+  border:1px solid rgba(226,244,255,.9)!important;
+  background:radial-gradient(circle,rgba(220,243,255,.42),rgba(169,211,255,.16) 48%,transparent 74%)!important;
+  box-shadow:0 0 14px rgba(188,222,255,.38),inset 0 0 8px rgba(255,255,255,.28)!important;
+  animation:globalWaterExpand .78s cubic-bezier(.15,.7,.25,1) forwards!important;
+}
+.global-water-ripple::before,.global-water-ripple::after{
+  content:"";position:absolute;inset:-8px;border:1px solid rgba(226,242,255,.58);
+  border-radius:50%;animation:globalWaterRing .78s ease-out forwards;
+}
+.global-water-ripple::after{inset:-16px;opacity:.55;animation-delay:.06s}
+@keyframes globalWaterExpand{to{transform:translate(-50%,-50%) scale(7)!important;opacity:0}}
+@keyframes globalWaterRing{from{transform:scale(.35);opacity:.8}to{transform:scale(1.5);opacity:0}}
+.dashboard-kpis{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:14px!important;margin:16px 0!important}
+.dashboard-kpis .dashboard-shortcut{
+  cursor:pointer!important;transition:transform .28s ease,box-shadow .28s ease,border-color .28s ease!important;
+  border:1px solid rgba(221,235,248,.16)!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.025))!important;
+  box-shadow:0 12px 30px rgba(0,0,0,.18),inset 0 1px rgba(255,255,255,.09)!important;
+}
+.dashboard-kpis .dashboard-shortcut:hover,.dashboard-panels .dashboard-shortcut:hover{
+  transform:translateY(-4px)!important;border-color:rgba(205,228,255,.42)!important;
+  box-shadow:0 16px 36px rgba(0,0,0,.28),0 0 24px rgba(174,205,255,.12)!important;
+}
+.dashboard-panels{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important;margin:14px 0!important}
+.dashboard-panels .dashboard-shortcut{cursor:pointer!important}
+@media(max-width:760px){.dashboard-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}.dashboard-panels{grid-template-columns:minmax(0,1fr)!important}}
+@media(prefers-reduced-motion:reduce){.global-water-ripple,.global-water-ripple::before,.global-water-ripple::after{animation:none!important;display:none!important}}
