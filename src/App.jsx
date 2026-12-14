@@ -80,22 +80,22 @@ export default function App() {
       .replace('<button data-page="lowstock"><span>!</span> Low Stock Report</button>', '<button data-page="lowstock"><span>!</span> Low Stock Report</button><button data-page="slow"><span>◷</span> Slow Moving</button>')
       .replace('<section class="page" id="items">', slowMovingMarkup + '<section class="page" id="items">');
     const appHost = document.querySelector('.react-app-host');
-    // Show the live dashboard KPI cards and make each card a direct page shortcut.
+    // Keep the dashboard focused on detected-row cards; remove the quantity KPI boxes.
     const dashboardMarkup = markup
-      .replace('<div class="stats" style="display:none">', '<div class="stats dashboard-kpis">')
+      .replace(/<div class="stats" style="display:none">[\\s\\S]*?<div class="panel" style="margin:14px 0">/, '<div class="panel" style="margin:14px 0">')
       .replace('<div class="dashgrid" style="display:none">', '<div class="dashgrid dashboard-panels">');
     if (appHost) appHost.innerHTML = dashboardMarkup;
-    const dashboardRoutes = [
-      ['sItems', 'items'], ['sStore', 'store'], ['sFloor', 'floor'], ['sAlerts', 'lowstock']
-    ];
-    dashboardRoutes.forEach(([valueId, pageId]) => {
-      const card = document.getElementById(valueId)?.closest('.stat');
-      if (!card) return;
-      card.classList.add('dashboard-shortcut');
-      card.dataset.page = pageId;
+    const detectedRoutes = { Store: 'store', Inventory: 'items', Issue: 'issue', 'Slow Moving': 'slow' };
+    const detectedCards = document.querySelectorAll('#pdfDetectedCounts .stat');
+    detectedCards.forEach(card => {
+      const label = card.querySelector('.stathead')?.textContent || '';
+      const name = Object.keys(detectedRoutes).find(key => label.startsWith(key + ' detected'));
+      if (!name) return;
+      card.classList.add('dashboard-shortcut', 'detected-row-shortcut');
+      card.dataset.page = detectedRoutes[name];
       card.setAttribute('role', 'button');
       card.setAttribute('tabindex', '0');
-      card.setAttribute('aria-label', 'Open ' + pageId + ' page');
+      card.setAttribute('aria-label', 'Open ' + name + ' page');
     });
     document.getElementById('inventoryBars')?.closest('.panel')?.classList.add('dashboard-shortcut');
     const inventoryPanel = document.getElementById('inventoryBars')?.closest('.panel');
