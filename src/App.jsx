@@ -78,6 +78,11 @@ export default function App() {
       .replace('<section class="page" id="items">', slowMovingMarkup + '<section class="page" id="items">');
     const appHost = document.querySelector('.react-app-host');
     if (appHost) appHost.innerHTML = markup;
+    // Remove the legacy sidebar from the DOM entirely (CSS hiding alone was not reliable).
+    const legacySidebar = document.getElementById('sidebar');
+    if (legacySidebar) legacySidebar.remove();
+    const legacyShell = appHost?.querySelector('.shell');
+    if (legacyShell) legacyShell.classList.add('sidebar-free');
 
     const runtime = document.createElement('script');
     runtime.id = 'mtr-legacy-runtime';
