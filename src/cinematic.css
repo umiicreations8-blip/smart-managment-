@@ -651,3 +651,8 @@ button,.btn{ -webkit-tap-highlight-color:transparent!important }
 #pdfDetectedCounts .detected-row-shortcut:focus-visible{transform:translateY(-4px)!important;border-color:rgba(205,228,255,.48)!important;box-shadow:0 15px 34px rgba(0,0,0,.28),0 0 24px rgba(174,205,255,.16)!important;outline:none!important}
 #pdfDetectedCounts .detected-row-shortcut .stathead{pointer-events:none}
 @media(max-width:760px){#pdfDetectedCounts{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}}
+
+
+/* Hard-hide the four legacy quantity KPI boxes on Dashboard.
+   Keep the separate PDF Detected Rows panel visible. */
+#dashboard > .stats:not(#pdfDetectedCounts){display:none!important;visibility:hidden!important;height:0!important;min-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important}
