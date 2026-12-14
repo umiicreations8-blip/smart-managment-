@@ -167,14 +167,43 @@ async function importPdfRows(type){
  }catch(e){stopEta(type);out.textContent='Import failed: '+e.message;setProgress(type,0,'Upload failed — check connection and retry.');}
 }
 async function deleteOldPdf(type){
- if(!confirm('Kya '+type.toUpperCase()+' ka imported data permanently delete karna hai?'))return;
+ const label=type.toUpperCase();
+ const warning=(type==='store'||type==='inventory')
+  ? 'WARNING: Is action se tamam material master list (Item Codes, Descriptions, Store/Floor balances) aur un se linked Issue/Received history delete ho jayegi. Kya aap waqai sab purana material data delete karna chahte hain?'
+  : 'Kya '+label+' ka tamam imported data aur upload history permanently delete karna hai?';
+ if(!confirm(warning))return;
  try{
-  if(type==='store'||type==='inventory'){const field=type==='store'?'opening':'floorOpening';db.items.forEach(i=>{i[field]=type==='store'?issued(i.code):-issued(i.code);});}
-  else{db.pdfImports=db.pdfImports||{};db.pdfImports[type]=[];}
+  if(!window.mtrCloud||!window.mtrCloud.ready)throw Error('Firebase cloud connect nahi hai. Page refresh karke dobara try karein.');
+  await window.mtrCloud.authReady;
+  if(type==='store'||type==='inventory'){
+   // Store and Floor share one material master. Clear the complete old material dataset.
+   db.items=[];
+   db.tx=[];
+   db.pdfImports=db.pdfImports||{};
+   db.pdfImports.store=[];
+   db.pdfImports.inventory=[];
+  }else{
+   db.pdfImports=db.pdfImports||{};
+   db.pdfImports[type]=[];
+  }
+  // Persist the cleared dataset to Firestore before reporting success.
   await window.mtrCloud.db.collection('mtrData').doc('main').set({data:db,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
-  const snap=await window.mtrCloud.db.collection('mtrPdfUploads').where('type','==',type.toUpperCase()).get();for(const d of snap.docs)await d.ref.delete();
-  pdfRecords=pdfRecords.filter(p=>p.type!==type.toUpperCase());localStorage.setItem(KEY,JSON.stringify(db));localStorage.setItem(pdfStoreKey,JSON.stringify(pdfRecords));showPdfHistory();render();$('result_'+type).textContent='Purana '+type+' data delete ho gaya.';setProgress(type,0);
- }catch(e){alert('Delete error: '+e.message);}
+  const types=(type==='store'||type==='inventory')?['STORE','INVENTORY']: [label];
+  for(const t of types){
+   const snap=await window.mtrCloud.db.collection('mtrPdfUploads').where('type','==',t).get();
+   for(const d of snap.docs)await d.ref.delete();
+  }
+  pdfRecords=pdfRecords.filter(p=>!types.includes(String(p.type||'').toUpperCase()));
+  localStorage.setItem(KEY,JSON.stringify(db));
+  localStorage.setItem(pdfStoreKey,JSON.stringify(pdfRecords));
+  showPdfHistory();render();
+  $('result_'+type).textContent='✓ Purana '+label+' data Firestore aur website dono se delete ho gaya.';
+  setProgress(type,0,'Old data deleted successfully.');
+  alert('Purana '+label+' data successfully delete ho gaya.');
+ }catch(e){
+  $('result_'+type).textContent='Delete failed: '+e.message;
+  alert('Delete error: '+e.message);
+ }
 }
 ['store','inventory','issue','slow'].forEach(type=>{$('read_'+type).addEventListener('click',()=>readImport(type));});
 showPdfHistory();
