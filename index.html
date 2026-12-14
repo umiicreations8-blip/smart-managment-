@@ -130,27 +130,26 @@ async function readImport(type){
   if(!rows.length)throw Error('PDF ka text mila, lekin item code/stock columns identify nahi huay. Data import nahi kiya gaya.');
   window.pendingPdfText=window.pendingPdfText||{};window.pendingPdfText[type]={name:file.name,pages:pdf.numPages,rows};
   const preview=rows.map(r=>'<tr><td>'+esc(r.code)+'</td><td>'+esc(r.name)+'</td><td>'+r.unit+'</td><td>'+r.opening+'</td><td>'+r.issued+'</td><td>'+r.closing+'</td></tr>').join('');
-  out.innerHTML='<b>'+rows.length+' records detect huay · '+pdf.numPages+' pages read · '+lines.length+' text lines</b><div class="tablewrap previewtable" style="margin:10px 0"><table><thead><tr><th>Code</th><th>Material</th><th>Unit</th><th>Opening</th><th>Issued</th><th>Closing</th></tr></thead><tbody>'+preview+'</tbody></table></div><p class="hint">Tamam '+rows.length+' detected rows preview mein hain. Import se pehle neeche scroll karke verify karein. Replace purana category data hataega; Add existing data rakhega aur codes update karega.</p><div class="uploadactions"><button class="btn primary" type="button" id="replacepdf_'+type+'">Replace old data</button><button class="btn" type="button" id="addpdf_'+type+'">Add / update data</button></div>';
-  setProgress(type,90,'Scan complete. Preview ready — review rows and choose import.');$('replacepdf_'+type).onclick=()=>importPdfRows(type,'replace');$('addpdf_'+type).onclick=()=>importPdfRows(type,'merge');
+  out.innerHTML='<b>'+rows.length+' records detect huay · '+pdf.numPages+' pages read · '+lines.length+' text lines</b><div class="tablewrap previewtable" style="margin:10px 0"><table><thead><tr><th>Code</th><th>Material</th><th>Unit</th><th>Opening</th><th>Issued</th><th>Closing</th></tr></thead><tbody>'+preview+'</tbody></table></div><p class="hint">Tamam '+rows.length+' detected rows preview mein hain. Import se pehle neeche scroll karke verify karein. Agar purana data hatana hai to pehle upar Delete old data button dabayein. Phir Import dabayein.</p><div class="uploadactions"><button class="btn primary" type="button" id="importpdf_'+type+'">Import data</button></div>';
+  setProgress(type,90,'Scan complete. Preview ready — press Import data to continue to 100%.');$('importpdf_'+type).onclick=()=>importPdfRows(type);
  }catch(err){stopEta(type);out.textContent=err.message;setProgress(type,0,'Estimated time unavailable — please retry.');}
 }
-async function importPdfRows(type,mode){
+async function importPdfRows(type){
  const p=window.pendingPdfText&&window.pendingPdfText[type];if(!p)return;const out=$('result_'+type);
- if(!confirm((mode==='replace'?'Purana '+type.toUpperCase()+' data replace':'Existing data ke saath '+type.toUpperCase()+' data add')+' karna hai?'))return;
  try{
   const estimated=Math.max(10,Math.ceil(p.rows.length/35)+8);startEta(type,estimated,90,98);out.textContent='90% — '+p.rows.length+' rows cloud mein save ho rahi hain...';
   if(type==='store'||type==='inventory'){
-   const field=type==='store'?'opening':'floorOpening';if(mode==='replace')db.items.forEach(i=>{i[field]=type==='store'?issued(i.code):0;});
+   const field=type==='store'?'opening':'floorOpening';
    p.rows.forEach(r=>{let i=getItem(r.code);if(!i){i={code:r.code,name:r.name,unit:r.unit,opening:0,floorOpening:0};db.items.push(i);}i.name=r.name||i.name;i.unit=r.unit||i.unit;i[field]=type==='store'?r.closing+issued(i.code):r.closing-issued(i.code);});
    save();
   }else{
-   db.pdfImports=db.pdfImports||{};if(mode==='replace'||!Array.isArray(db.pdfImports[type]))db.pdfImports[type]=[];
+   db.pdfImports=db.pdfImports||{};if(!Array.isArray(db.pdfImports[type]))db.pdfImports[type]=[];
    const map=new Map(db.pdfImports[type].map(r=>[r.code,r]));p.rows.forEach(r=>map.set(r.code,r));db.pdfImports[type]=[...map.values()];
   }
   await window.mtrCloud.db.collection('mtrData').doc('main').set({data:db,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
   localStorage.setItem(KEY,JSON.stringify(db));
   setProgress(type,98,'Estimated time: almost done — confirming upload history...');out.textContent='98% — Data saved, upload history confirm ho rahi hai...';
-  const meta={type:type.toUpperCase(),name:p.name,pages:p.pages,rows:p.rows.length,uploadedAt:new Date().toISOString(),mode},id=type+'-'+Date.now();
+  const meta={type:type.toUpperCase(),name:p.name,pages:p.pages,rows:p.rows.length,uploadedAt:new Date().toISOString(),mode:'import'},id=type+'-'+Date.now();
   await window.mtrCloud.db.collection('mtrPdfUploads').doc(id).set(meta);pdfRecords.unshift(Object.assign({id},meta));localStorage.setItem(pdfStoreKey,JSON.stringify(pdfRecords));
   delete window.pendingPdfText[type];stopEta(type);setProgress(type,100,'✓ Upload complete — all rows saved successfully.');out.textContent='✓ '+p.rows.length+' records Firestore mein save ho gaye.';showPdfHistory();render();
  }catch(e){stopEta(type);out.textContent='Import failed: '+e.message;setProgress(type,0,'Upload failed — check connection and retry.');}
