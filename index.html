@@ -130,8 +130,8 @@ async function importPdfRows(type,mode){
  if(!confirm((mode==='replace'?'Purana '+type.toUpperCase()+' data replace':'Existing data ke saath '+type.toUpperCase()+' data add')+' karna hai?'))return;
  try{
   if(type==='store'||type==='inventory'){
-   const field=type==='store'?'opening':'floorOpening';if(mode==='replace')db.items.forEach(i=>{i[field]=0;});
-   p.rows.forEach(r=>{let i=getItem(r.code);if(!i){i={code:r.code,name:r.name,unit:r.unit,opening:0,floorOpening:0};db.items.push(i);}i.name=r.name||i.name;i.unit=r.unit||i.unit;i[field]=r.closing;});
+   const field=type==='store'?'opening':'floorOpening';if(mode==='replace')db.items.forEach(i=>{i[field]=type==='store'?issued(i.code):0;});
+   p.rows.forEach(r=>{let i=getItem(r.code);if(!i){i={code:r.code,name:r.name,unit:r.unit,opening:0,floorOpening:0};db.items.push(i);}i.name=r.name||i.name;i.unit=r.unit||i.unit;i[field]=type==='store'?r.closing+issued(i.code):r.closing-issued(i.code);});
    save();
   }else{
    db.pdfImports=db.pdfImports||{};if(mode==='replace'||!Array.isArray(db.pdfImports[type]))db.pdfImports[type]=[];
@@ -146,7 +146,7 @@ async function importPdfRows(type,mode){
 async function deleteOldPdf(type){
  if(!confirm('Kya '+type.toUpperCase()+' ka imported data permanently delete karna hai?'))return;
  try{
-  if(type==='store'||type==='inventory'){const field=type==='store'?'opening':'floorOpening';db.items.forEach(i=>{i[field]=0;});}
+  if(type==='store'||type==='inventory'){const field=type==='store'?'opening':'floorOpening';db.items.forEach(i=>{i[field]=type==='store'?issued(i.code):-issued(i.code);});}
   else{db.pdfImports=db.pdfImports||{};db.pdfImports[type]=[];}
   await window.mtrCloud.db.collection('mtrData').doc('main').set({data:db,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
   const snap=await window.mtrCloud.db.collection('mtrPdfUploads').where('type','==',type.toUpperCase()).get();for(const d of snap.docs)await d.ref.delete();
