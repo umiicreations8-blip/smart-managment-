@@ -574,3 +574,10 @@ tbody tr:hover{background:rgba(215,226,234,.055)!important}
 @media(prefers-reduced-motion:reduce){
   .stepper-water-ripple::before,.stepper-water-ripple::after{animation:none!important}
 }
+
+
+/* Swipe-only navigation: remove arrow controls and rainbow progress strip */
+.page-stepper .stepper-arrow{display:none!important}
+.page-stepper .stepper-track{display:none!important}
+.page-stepper{gap:0!important}
+.page-stepper.is-expanded{gap:0!important}
