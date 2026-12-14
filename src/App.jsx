@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import legacyMarkup from './legacyMarkup.html?raw';
 import legacyLogic from './legacy.js?raw';
+import slowMovingMarkup from './slowMovingPage.html?raw';
 
 function inferToastType(message) {
   const value = String(message || '').toLowerCase();
@@ -14,19 +15,19 @@ function inferToastType(message) {
 export default function App() {
   const [toasts, setToasts] = useState([]);
   const [confirmation, setConfirmation] = useState(null);
-
   const pageSequence = [
     ['dashboard', 'Dashboard'], ['store', 'Store Inventory'], ['floor', 'Floor / WIP'],
-    ['items', 'Items Management'], ['pdfimports', 'PDF Upload'], ['lowstock', 'Low Stock'],
-    ['issue', 'Issue Material'], ['received', 'Received Records'], ['history', 'History'], ['reports', 'Reports']
+    ['slow', 'Slow Moving'], ['items', 'Items Management'], ['pdfimports', 'PDF Upload'],
+    ['lowstock', 'Low Stock'], ['issue', 'Issue Material'], ['received', 'Received Records'],
+    ['history', 'History'], ['reports', 'Reports']
   ];
   const [activePage, setActivePage] = useState('dashboard');
   const pageIndex = Math.max(0, pageSequence.findIndex(([id]) => id === activePage));
 
   useEffect(() => {
     const originalAlert = window.alert;
-    const onPageChange = (event) => setActivePage(event.detail?.id || 'dashboard');
-    const onPointerMove = (event) => {
+    const onPageChange = event => setActivePage(event.detail?.id || 'dashboard');
+    const onPointerMove = event => {
       if (event.pointerType !== 'mouse' || !window.matchMedia('(pointer:fine)').matches) return;
       const root = document.documentElement;
       root.style.setProperty('--cursor-x', event.clientX + 'px');
@@ -48,7 +49,7 @@ export default function App() {
       }
       window.__mtrMagneticTarget = target;
     };
-    const resetMagnet = (event) => {
+    const resetMagnet = event => {
       const target = event.target instanceof Element ? event.target.closest('.magnetic-item') : null;
       if (target && (!event.relatedTarget || !target.contains(event.relatedTarget))) {
         target.style.removeProperty('--mag-x');
@@ -60,8 +61,7 @@ export default function App() {
     window.addEventListener('mtr:pagechange', onPageChange);
     document.addEventListener('pointermove', onPointerMove, { passive: true });
     document.addEventListener('pointerout', resetMagnet);
-    const originalGo = window.go;
-    const onToast = (event) => {
+    const onToast = event => {
       const message = String(event.detail?.message || '');
       const type = event.detail?.type || inferToastType(message);
       const id = `${Date.now()}-${Math.random()}`;
@@ -69,13 +69,34 @@ export default function App() {
       window.setTimeout(() => setToasts(items => items.filter(item => item.id !== id)), 4600);
     };
     window.addEventListener('mtr:toast', onToast);
-    window.alert = (message) => window.dispatchEvent(new CustomEvent('mtr:toast', { detail: { message: String(message) } }));
+    window.alert = message => window.dispatchEvent(new CustomEvent('mtr:toast', { detail: { message: String(message) } }));
     window.mtrNotify = (message, type = 'info') => window.dispatchEvent(new CustomEvent('mtr:toast', { detail: { message, type } }));
-    window.mtrConfirm = (message) => new Promise(resolve => setConfirmation({ message: String(message), resolve }));
+    window.mtrConfirm = message => new Promise(resolve => setConfirmation({ message: String(message), resolve }));
+
+    const markup = legacyMarkup
+      .replace('<button data-page="lowstock"><span>!</span> Low Stock Report</button>', '<button data-page="lowstock"><span>!</span> Low Stock Report</button><button data-page="slow"><span>◷</span> Slow Moving</button>')
+      .replace('<section class="page" id="items">', slowMovingMarkup + '<section class="page" id="items">');
+    const appHost = document.querySelector('.react-app-host');
+    if (appHost) appHost.innerHTML = markup;
 
     const runtime = document.createElement('script');
     runtime.id = 'mtr-legacy-runtime';
-    runtime.textContent = legacyLogic;
+    runtime.textContent = legacyLogic + `
+      function renderSlowMoving(){
+        const rows=(db.pdfImports&&Array.isArray(db.pdfImports.slow))?db.pdfImports.slow:[];
+        const query=(document.getElementById('slowSearch')?.value||'').toLowerCase();
+        const filtered=rows.filter(r=>[r.code,r.name,r.unit].join(' ').toLowerCase().includes(query));
+        const body=document.getElementById('slowRows');
+        if(body) body.innerHTML=filtered.map(r=>'<tr><td class="code">'+esc(r.code)+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.unit)+'</td><td>'+Number(r.opening||0)+'</td><td>'+Number(r.issued||0)+'</td><td>'+Number(r.closing||0)+'</td></tr>').join('')||empty(6,rows.length?'No matching slow-moving materials':'No Slow Moving PDF imported yet. Upload it from PDF Upload Center.');
+        const count=document.getElementById('slowCount'); if(count)count.textContent=rows.length.toLocaleString();
+        const shown=document.getElementById('slowShown'); if(shown)shown.textContent=filtered.length.toLocaleString();
+        const qty=document.getElementById('slowQty'); if(qty)qty.textContent=rows.reduce((sum,r)=>sum+Number(r.closing||0),0).toLocaleString();
+      }
+      document.getElementById('slowSearch')?.addEventListener('input',renderSlowMoving);
+      const originalGo=window.go;
+      window.go=function(id){originalGo(id);if(id==='slow'){document.getElementById('pageTitle').textContent='Slow Moving';renderSlowMoving();}};
+      window.addEventListener('mtr:pagechange',e=>{if(e.detail?.id==='slow')renderSlowMoving();});
+    `;
     document.body.appendChild(runtime);
     return () => {
       runtime.remove();
@@ -89,7 +110,7 @@ export default function App() {
     };
   }, []);
 
-  const finishConfirmation = (accepted) => {
+  const finishConfirmation = accepted => {
     if (!confirmation) return;
     confirmation.resolve(accepted);
     setConfirmation(null);
@@ -98,60 +119,25 @@ export default function App() {
   return (
     <>
       <div className="ambient-scene" aria-hidden="true">
-        <span className="ambient-blob blob-a" />
-        <span className="ambient-blob blob-b" />
-        <span className="ambient-blob blob-c" />
-        <span className="ambient-grid" />
+        <span className="ambient-blob blob-a" /><span className="ambient-blob blob-b" />
+        <span className="ambient-blob blob-c" /><span className="ambient-grid" />
       </div>
       <div className="cursor-light" aria-hidden="true" />
-      <div className="react-app-host" dangerouslySetInnerHTML={{ __html: legacyMarkup }} />
+      <div className="react-app-host" />
       <motion.nav className="page-stepper" aria-label="Page navigation" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .4, type: 'spring', stiffness: 220, damping: 24 }}>
         <button className="stepper-arrow" disabled={pageIndex === 0} onClick={() => window.go?.(pageSequence[pageIndex - 1][0])} aria-label="Previous page">‹</button>
-        <div className="stepper-center">
-          <span className="stepper-label">WORKSPACE FLOW</span>
-          <strong>{pageSequence[pageIndex][1]}</strong>
-          <div className="stepper-track"><motion.i animate={{ width: (((pageIndex + 1) / pageSequence.length) * 100) + '%' }} transition={{ type: 'spring', stiffness: 150, damping: 24 }} /></div>
-          <span className="stepper-count">{pageIndex + 1} / {pageSequence.length}</span>
-        </div>
+        <div className="stepper-center"><span className="stepper-label">WORKSPACE FLOW</span><strong>{pageSequence[pageIndex][1]}</strong><div className="stepper-track"><motion.i animate={{ width: (((pageIndex + 1) / pageSequence.length) * 100) + '%' }} transition={{ type: 'spring', stiffness: 150, damping: 24 }} /></div><span className="stepper-count">{pageIndex + 1} / {pageSequence.length}</span></div>
         <button className="stepper-arrow next" disabled={pageIndex === pageSequence.length - 1} onClick={() => window.go?.(pageSequence[pageIndex + 1][0])} aria-label="Next page">›</button>
       </motion.nav>
-      <div className="liquid-toast-stack" aria-live="polite" aria-atomic="false">
-        <AnimatePresence initial={false}>
-          {toasts.map(toast => (
-            <motion.div key={toast.id} className={`liquid-toast toast-${toast.type}`}
-              initial={{ opacity: 0, y: -18, scale: 0.94, filter: 'blur(8px)' }}
-              animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
-              exit={{ opacity: 0, x: 34, scale: 0.96, filter: 'blur(8px)' }}
-              transition={{ type: 'spring', stiffness: 360, damping: 28 }} role="status">
-              <span className="toast-orb" aria-hidden="true">{toast.type === 'success' ? '✓' : toast.type === 'error' ? '!' : toast.type === 'warning' ? '◇' : 'i'}</span>
-              <span className="toast-copy">{toast.message}</span>
-              <button className="toast-close" onClick={() => setToasts(items => items.filter(item => item.id !== toast.id))} aria-label="Dismiss notification">×</button>
-              <span className="toast-timer" />
-            </motion.div>
-          ))}
-        </AnimatePresence>
-      </div>
-      <AnimatePresence>
-        {confirmation && (
-          <motion.div className="liquid-modal-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-            <motion.section className="liquid-modal" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title"
-              initial={{ opacity: 0, y: 24, scale: 0.94, filter: 'blur(12px)' }}
-              animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
-              exit={{ opacity: 0, y: 14, scale: 0.97, filter: 'blur(8px)' }}
-              transition={{ type: 'spring', stiffness: 300, damping: 26 }}>
-              <div className="modal-glow" />
-              <div className="modal-symbol">!</div>
-              <p className="modal-kicker">MTR MATERIAL CONTROL</p>
-              <h2 id="confirm-title">Confirm action</h2>
-              <p className="modal-message">{confirmation.message}</p>
-              <div className="modal-actions">
-                <button className="btn soft" onClick={() => finishConfirmation(false)}>Cancel</button>
-                <button className="btn modal-danger" onClick={() => finishConfirmation(true)}>Yes, continue</button>
-              </div>
-            </motion.section>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <div className="liquid-toast-stack" aria-live="polite" aria-atomic="false"><AnimatePresence initial={false}>{toasts.map(toast => (
+        <motion.div key={toast.id} className={`liquid-toast toast-${toast.type}`} initial={{ opacity: 0, y: -18, scale: .94, filter: 'blur(8px)' }} animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }} exit={{ opacity: 0, x: 34, scale: .96, filter: 'blur(8px)' }} transition={{ type: 'spring', stiffness: 360, damping: 28 }} role="status">
+          <span className="toast-orb" aria-hidden="true">{toast.type === 'success' ? '✓' : toast.type === 'error' ? '!' : toast.type === 'warning' ? '◇' : 'i'}</span><span className="toast-copy">{toast.message}</span><button className="toast-close" onClick={() => setToasts(items => items.filter(item => item.id !== toast.id))} aria-label="Dismiss notification">×</button><span className="toast-timer" />
+        </motion.div>))}</AnimatePresence></div>
+      <AnimatePresence>{confirmation && <motion.div className="liquid-modal-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+        <motion.section className="liquid-modal" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" initial={{ opacity: 0, y: 24, scale: .94, filter: 'blur(12px)' }} animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }} exit={{ opacity: 0, y: 14, scale: .97, filter: 'blur(8px)' }} transition={{ type: 'spring', stiffness: 300, damping: 26 }}>
+          <div className="modal-glow" /><div className="modal-symbol">!</div><p className="modal-kicker">MTR MATERIAL CONTROL</p><h2 id="confirm-title">Confirm action</h2><p className="modal-message">{confirmation.message}</p><div className="modal-actions"><button className="btn soft" onClick={() => finishConfirmation(false)}>Cancel</button><button className="btn modal-danger" onClick={() => finishConfirmation(true)}>Yes, continue</button></div>
+        </motion.section>
+      </motion.div>}</AnimatePresence>
     </>
   );
 }
