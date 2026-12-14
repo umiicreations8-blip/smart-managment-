@@ -123,7 +123,7 @@ async function savePdfRecord(type){
   });
  }catch(e){out.textContent='Upload error: '+e.message;setProgress(type,0);}
 }
-async function deleteOldPdf(type){
+async async function deleteOldPdf(type){
  if(!confirm('Kya '+type.toUpperCase()+' ki purani PDF cloud se permanently delete karni hai?'))return;
  try{const col=window.mtrCloud.db.collection('mtrPdfUploads');const snap=await col.where('type','==',type.toUpperCase()).get();
   for(const d of snap.docs){const p=d.data();if(p.storagePath){try{await window.mtrCloud.storage.ref(p.storagePath).delete();}catch(e){if(e.code!=='storage/object-not-found')throw e;}}await d.ref.delete();}
