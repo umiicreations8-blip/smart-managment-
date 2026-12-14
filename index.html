@@ -117,12 +117,12 @@ function parseInventoryItems(pages){
   // PDF.js sometimes splits the last part of WIP codes onto the next text line
   // (for example "WIP005-0100000084-10-" + "026"). Rebuild code candidates
   // from nearby fragments in the same item-code column before matching.
-  const codePattern=/\\b[A-Z]{2,3}\\d{3,4}-\\d{4,10}-\\d{2}-\\d{3}\\b/g;
+  const codePattern=/\b[A-Z]{2,3}\d{3,4}-\d{4,10}-\d{2}-\d{3}\b/g;
   for(const it of items){
    const candidates=[it.s];
    const neighbors=items.filter(other=>Math.abs(other.x-it.x)<=4&&Math.abs(other.y-it.y)<=18)
     .sort((a,b)=>b.y-a.y);
-   if(neighbors.length>1)candidates.push(neighbors.map(x=>x.s).join('').replace(/\\s+/g,''));
+   if(neighbors.length>1)candidates.push(neighbors.map(x=>x.s).join('').replace(/\s+/g,''));
    for(const candidate of candidates){
     const m=candidate.match(codePattern);
     if(m){codes.push({x:it.x,y:it.y,code:m[0]});break;}
