@@ -22,11 +22,12 @@ export default function App() {
     ['history', 'History'], ['reports', 'Reports']
   ];
   const [activePage, setActivePage] = useState('dashboard');
+  const [barExpanded, setBarExpanded] = useState(false);
   const pageIndex = Math.max(0, pageSequence.findIndex(([id]) => id === activePage));
 
   useEffect(() => {
     const originalAlert = window.alert;
-    const onPageChange = event => setActivePage(event.detail?.id || 'dashboard');
+    const onPageChange = event => { setActivePage(event.detail?.id || 'dashboard'); setBarExpanded(true); };
     const onPointerMove = event => {
       if (event.pointerType !== 'mouse' || !window.matchMedia('(pointer:fine)').matches) return;
       const root = document.documentElement;
@@ -115,6 +116,12 @@ export default function App() {
     };
   }, []);
 
+  useEffect(() => {
+    if (!barExpanded) return;
+    const collapseTimer = window.setTimeout(() => setBarExpanded(false), 2800);
+    return () => window.clearTimeout(collapseTimer);
+  }, [barExpanded, activePage]);
+
   const finishConfirmation = accepted => {
     if (!confirmation) return;
     confirmation.resolve(accepted);
@@ -129,9 +136,9 @@ export default function App() {
       </div>
       <div className="cursor-light" aria-hidden="true" />
       <div className="react-app-host" />
-      <motion.nav className="page-stepper" aria-label="Page navigation" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .4, type: 'spring', stiffness: 220, damping: 24 }}>
+      <motion.nav className={`page-stepper${barExpanded ? ' is-expanded' : ''}`} aria-label="Page navigation" onPointerEnter={event => { if (event.pointerType === 'mouse') setBarExpanded(true); }} onPointerLeave={event => { if (event.pointerType === 'mouse') setBarExpanded(false); }} onPointerDown={() => setBarExpanded(true)} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .4, type: 'spring', stiffness: 220, damping: 24 }}>
         <button className="stepper-arrow" disabled={pageIndex === 0} onClick={() => window.go?.(pageSequence[pageIndex - 1][0])} aria-label="Previous page">‹</button>
-        <div className="stepper-center"><span className="stepper-label">WORKSPACE FLOW</span><strong>{pageSequence[pageIndex][1]}</strong><div className="stepper-track"><motion.i animate={{ width: (((pageIndex + 1) / pageSequence.length) * 100) + '%' }} transition={{ type: 'spring', stiffness: 150, damping: 24 }} /></div><span className="stepper-count">{pageIndex + 1} / {pageSequence.length}</span></div>
+        <div className="stepper-center"><span className="stepper-label">WORKSPACE FLOW</span><motion.strong key={activePage} initial={{ opacity: 0, y: 9, filter: 'blur(7px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} transition={{ type: 'spring', stiffness: 330, damping: 24 }}>{pageSequence[pageIndex][1]}</motion.strong><div className="stepper-track"><motion.i animate={{ width: (((pageIndex + 1) / pageSequence.length) * 100) + '%' }} transition={{ type: 'spring', stiffness: 150, damping: 24 }} /></div><span className="stepper-count">{pageIndex + 1} / {pageSequence.length}</span></div>
         <button className="stepper-arrow next" disabled={pageIndex === pageSequence.length - 1} onClick={() => window.go?.(pageSequence[pageIndex + 1][0])} aria-label="Next page">›</button>
       </motion.nav>
       <div className="liquid-toast-stack" aria-live="polite" aria-atomic="false"><AnimatePresence initial={false}>{toasts.map(toast => (
