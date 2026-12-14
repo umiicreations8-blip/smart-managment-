@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import legacyMarkup from './legacyMarkup.html?raw';
 import legacyLogic from './legacy.js?raw';
@@ -23,6 +23,7 @@ export default function App() {
   ];
   const [activePage, setActivePage] = useState('dashboard');
   const [barExpanded, setBarExpanded] = useState(false);
+  const touchStartX = useRef(null);
   const pageIndex = Math.max(0, pageSequence.findIndex(([id]) => id === activePage));
 
   useEffect(() => {
@@ -136,10 +137,11 @@ export default function App() {
       </div>
       <div className="cursor-light" aria-hidden="true" />
       <div className="react-app-host" />
-      <motion.nav className={`page-stepper${barExpanded ? ' is-expanded' : ''}`} aria-label="Page navigation" onPointerEnter={event => { if (event.pointerType === 'mouse') setBarExpanded(true); }} onPointerLeave={event => { if (event.pointerType === 'mouse') setBarExpanded(false); }} onPointerDown={() => setBarExpanded(true)} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .4, type: 'spring', stiffness: 220, damping: 24 }}>
+      <motion.nav className={`page-stepper${barExpanded ? ' is-expanded' : ''}`} aria-label="Page navigation" onPointerEnter={event => { if (event.pointerType === 'mouse') setBarExpanded(true); }} onPointerLeave={event => { if (event.pointerType === 'mouse') setBarExpanded(false); }} onTouchStart={event => { touchStartX.current = event.touches[0]?.clientX ?? null; }} onTouchEnd={event => { const start = touchStartX.current; const end = event.changedTouches[0]?.clientX; touchStartX.current = null; if (start == null || end == null) return; const delta = end - start; if (Math.abs(delta) < 42) return; const nextIndex = Math.min(pageSequence.length - 1, Math.max(0, pageIndex + (delta < 0 ? 1 : -1))); if (nextIndex !== pageIndex) window.go?.(pageSequence[nextIndex][0]); setBarExpanded(true); }} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .4, type: 'spring', stiffness: 220, damping: 24 }}>
         <button className="stepper-arrow" disabled={pageIndex === 0} onClick={() => window.go?.(pageSequence[pageIndex - 1][0])} aria-label="Previous page">‹</button>
-        <div className="stepper-center"><span className="stepper-label">WORKSPACE FLOW</span><motion.strong key={activePage} initial={{ opacity: 0, y: 9, filter: 'blur(7px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} transition={{ type: 'spring', stiffness: 330, damping: 24 }}>{pageSequence[pageIndex][1]}</motion.strong><div className="stepper-track"><motion.i animate={{ width: (((pageIndex + 1) / pageSequence.length) * 100) + '%' }} transition={{ type: 'spring', stiffness: 150, damping: 24 }} /></div><span className="stepper-count">{pageIndex + 1} / {pageSequence.length}</span></div>
+        <div className="stepper-center" onClick={() => setBarExpanded(value => !value)} role="button" tabIndex={0} aria-label="Expand page navigation"><span className="stepper-label">WORKSPACE FLOW</span><motion.strong key={activePage} initial={{ opacity: 0, y: 9, filter: 'blur(7px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} transition={{ type: 'spring', stiffness: 330, damping: 24 }}>{pageSequence[pageIndex][1]}</motion.strong><div className="stepper-track"><motion.i animate={{ width: (((pageIndex + 1) / pageSequence.length) * 100) + '%' }} transition={{ type: 'spring', stiffness: 150, damping: 24 }} /></div><span className="stepper-count">{pageIndex + 1} / {pageSequence.length}</span><span className="stepper-finger" aria-hidden="true">☝️</span></div>
         <button className="stepper-arrow next" disabled={pageIndex === pageSequence.length - 1} onClick={() => window.go?.(pageSequence[pageIndex + 1][0])} aria-label="Next page">›</button>
+        <div className="stepper-pages" aria-label="Choose a page">{pageSequence.map(([id, label], index) => <button key={id} className={id === activePage ? 'active' : ''} onClick={() => { window.go?.(id); setBarExpanded(true); }}>{index + 1}. {label}</button>)}</div>
       </motion.nav>
       <div className="liquid-toast-stack" aria-live="polite" aria-atomic="false"><AnimatePresence initial={false}>{toasts.map(toast => (
         <motion.div key={toast.id} className={`liquid-toast toast-${toast.type}`} initial={{ opacity: 0, y: -18, scale: .94, filter: 'blur(8px)' }} animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }} exit={{ opacity: 0, x: 34, scale: .96, filter: 'blur(8px)' }} transition={{ type: 'spring', stiffness: 360, damping: 28 }} role="status">
