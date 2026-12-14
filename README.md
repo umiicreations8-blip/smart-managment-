@@ -23,3 +23,5 @@ This first website version stores data in the browser's local storage. Data does
 
 ## Hosting
 A GitHub Actions workflow in `.github/workflows/deploy.yml` deploys the root website to GitHub Pages.
+
+Deployment workflow refreshed on 2026-12-14.
