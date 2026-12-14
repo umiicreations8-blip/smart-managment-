@@ -15,8 +15,52 @@ export default function App() {
   const [toasts, setToasts] = useState([]);
   const [confirmation, setConfirmation] = useState(null);
 
+  const pageSequence = [
+    ['dashboard', 'Dashboard'], ['store', 'Store Inventory'], ['floor', 'Floor / WIP'],
+    ['items', 'Items Management'], ['pdfimports', 'PDF Upload'], ['lowstock', 'Low Stock'],
+    ['issue', 'Issue Material'], ['received', 'Received Records'], ['history', 'History'], ['reports', 'Reports']
+  ];
+  const [activePage, setActivePage] = useState('dashboard');
+  const pageIndex = Math.max(0, pageSequence.findIndex(([id]) => id === activePage));
+
   useEffect(() => {
     const originalAlert = window.alert;
+    const onPageChange = (event) => setActivePage(event.detail?.id || 'dashboard');
+    const onPointerMove = (event) => {
+      if (event.pointerType !== 'mouse' || !window.matchMedia('(pointer:fine)').matches) return;
+      const root = document.documentElement;
+      root.style.setProperty('--cursor-x', event.clientX + 'px');
+      root.style.setProperty('--cursor-y', event.clientY + 'px');
+      const target = event.target instanceof Element ? event.target.closest('.btn,.nav button,.stat,.panel,.alert,tbody tr') : null;
+      if (!target || target.closest('.liquid-toast-stack,.liquid-modal-backdrop,.page-stepper')) return;
+      const rect = target.getBoundingClientRect();
+      const nx = (event.clientX - rect.left) / Math.max(1, rect.width) - .5;
+      const ny = (event.clientY - rect.top) / Math.max(1, rect.height) - .5;
+      const power = target.matches('.btn,.nav button') ? 5 : 2.2;
+      target.classList.add('magnetic-item');
+      target.style.setProperty('--mag-x', (nx * power) + 'px');
+      target.style.setProperty('--mag-y', (ny * power) + 'px');
+      target.style.setProperty('--spot-x', (event.clientX - rect.left) + 'px');
+      target.style.setProperty('--spot-y', (event.clientY - rect.top) + 'px');
+      if (window.__mtrMagneticTarget && window.__mtrMagneticTarget !== target) {
+        window.__mtrMagneticTarget.style.removeProperty('--mag-x');
+        window.__mtrMagneticTarget.style.removeProperty('--mag-y');
+      }
+      window.__mtrMagneticTarget = target;
+    };
+    const resetMagnet = (event) => {
+      const target = event.target instanceof Element ? event.target.closest('.magnetic-item') : null;
+      if (target && (!event.relatedTarget || !target.contains(event.relatedTarget))) {
+        target.style.removeProperty('--mag-x');
+        target.style.removeProperty('--mag-y');
+        target.classList.remove('magnetic-item');
+        if (window.__mtrMagneticTarget === target) window.__mtrMagneticTarget = null;
+      }
+    };
+    window.addEventListener('mtr:pagechange', onPageChange);
+    document.addEventListener('pointermove', onPointerMove, { passive: true });
+    document.addEventListener('pointerout', resetMagnet);
+    const originalGo = window.go;
     const onToast = (event) => {
       const message = String(event.detail?.message || '');
       const type = event.detail?.type || inferToastType(message);
@@ -36,6 +80,9 @@ export default function App() {
     return () => {
       runtime.remove();
       window.removeEventListener('mtr:toast', onToast);
+      window.removeEventListener('mtr:pagechange', onPageChange);
+      document.removeEventListener('pointermove', onPointerMove);
+      document.removeEventListener('pointerout', resetMagnet);
       window.alert = originalAlert;
       delete window.mtrNotify;
       delete window.mtrConfirm;
@@ -50,7 +97,24 @@ export default function App() {
 
   return (
     <>
+      <div className="ambient-scene" aria-hidden="true">
+        <span className="ambient-blob blob-a" />
+        <span className="ambient-blob blob-b" />
+        <span className="ambient-blob blob-c" />
+        <span className="ambient-grid" />
+      </div>
+      <div className="cursor-light" aria-hidden="true" />
       <div className="react-app-host" dangerouslySetInnerHTML={{ __html: legacyMarkup }} />
+      <motion.nav className="page-stepper" aria-label="Page navigation" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .4, type: 'spring', stiffness: 220, damping: 24 }}>
+        <button className="stepper-arrow" disabled={pageIndex === 0} onClick={() => window.go?.(pageSequence[pageIndex - 1][0])} aria-label="Previous page">‹</button>
+        <div className="stepper-center">
+          <span className="stepper-label">WORKSPACE FLOW</span>
+          <strong>{pageSequence[pageIndex][1]}</strong>
+          <div className="stepper-track"><motion.i animate={{ width: (((pageIndex + 1) / pageSequence.length) * 100) + '%' }} transition={{ type: 'spring', stiffness: 150, damping: 24 }} /></div>
+          <span className="stepper-count">{pageIndex + 1} / {pageSequence.length}</span>
+        </div>
+        <button className="stepper-arrow next" disabled={pageIndex === pageSequence.length - 1} onClick={() => window.go?.(pageSequence[pageIndex + 1][0])} aria-label="Next page">›</button>
+      </motion.nav>
       <div className="liquid-toast-stack" aria-live="polite" aria-atomic="false">
         <AnimatePresence initial={false}>
           {toasts.map(toast => (
