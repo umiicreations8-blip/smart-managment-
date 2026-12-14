@@ -114,7 +114,22 @@ function parseInventoryItems(pages){
  for(const page of pages){
   const items=(page.items||[]).filter(it=>it.str&&it.str.trim()).map(it=>({x:it.transform[4],y:it.transform[5],s:it.str.trim()}));
   const codes=[];
-  for(const it of items){const m=codeRe.exec(it.s);codeRe.lastIndex=0;if(m)codes.push({x:it.x,y:it.y,code:m[0]});}
+  // PDF.js sometimes splits the last part of WIP codes onto the next text line
+  // (for example "WIP005-0100000084-10-" + "026"). Rebuild code candidates
+  // from nearby fragments in the same item-code column before matching.
+  const codePattern=/\\b[A-Z]{2,3}\\d{3,4}-\\d{4,10}-\\d{2}-\\d{3}\\b/g;
+  for(const it of items){
+   const candidates=[it.s];
+   const neighbors=items.filter(other=>Math.abs(other.x-it.x)<=4&&Math.abs(other.y-it.y)<=18)
+    .sort((a,b)=>b.y-a.y);
+   if(neighbors.length>1)candidates.push(neighbors.map(x=>x.s).join('').replace(/\\s+/g,''));
+   for(const candidate of candidates){
+    const m=candidate.match(codePattern);
+    if(m){codes.push({x:it.x,y:it.y,code:m[0]});break;}
+   }
+  }
+  const codeMap=new Map();codes.forEach(c=>codeMap.set(c.code+'|'+Math.round(c.x),c));
+  codes.splice(0,codes.length,...codeMap.values());
   for(const c of codes){
    const near=items.filter(it=>Math.abs(it.y-c.y)<=2.8);
    const descParts=items.filter(it=>it.x>=305&&it.x<505&&Math.abs(it.y-c.y)<=8.5)
@@ -129,7 +144,19 @@ function parseInventoryItems(pages){
    out.push({code:c.code,name,unit:(unitItem.s.match(unitRe)||[])[0].toUpperCase(),opening:vals[0],received:vals[1],issued:vals[2],closing:vals[3]});
   }
  }
- const unique=new Map();out.forEach(r=>unique.set(r.code+'|'+r.unit,r));return [...unique.values()];
+ // Same item code can appear under multiple locators in the source PDF.
+ // Combine those stock rows instead of silently keeping only the last one.
+ const unique=new Map();
+ out.forEach(r=>{
+  const key=r.code+'|'+r.unit,prev=unique.get(key);
+  if(!prev)unique.set(key,{...r});
+  else{
+   prev.opening+=r.opening;prev.received+=r.received;
+   prev.issued+=r.issued;prev.closing+=r.closing;
+   if(r.name.length>prev.name.length)prev.name=r.name;
+  }
+ });
+ return [...unique.values()];
 }
 async function readImport(type){
  const file=$('upload_'+type).files[0],out=$('result_'+type);if(!file)return alert('Pehle '+type+' PDF select karein.');
