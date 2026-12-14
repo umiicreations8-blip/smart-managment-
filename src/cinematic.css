@@ -547,3 +547,30 @@ tbody tr:hover{background:rgba(215,226,234,.055)!important}
   58%{transform:translate(3px,1px) scale(1) rotate(-8deg);opacity:.95}
 }
 @media(prefers-reduced-motion:reduce){.stepper-finger{animation:none!important}}
+
+
+/* Final navigator interaction: no finger hint or sweeping light strip; use a water-drop ripple on touch */
+.stepper-finger{display:none!important}
+.page-stepper::after{display:none!important;animation:none!important}
+.stepper-water-ripple{
+  position:absolute!important;z-index:2!important;
+  width:18px;height:18px;border-radius:50%;
+  pointer-events:none!important;
+  transform:translate(-50%,-50%);
+  border:1.5px solid rgba(225,242,255,.88);
+  background:radial-gradient(circle,rgba(218,239,255,.38) 0%,rgba(188,213,255,.16) 42%,transparent 72%);
+  box-shadow:0 0 12px rgba(192,220,255,.32),inset 0 0 8px rgba(255,255,255,.25);
+  mix-blend-mode:screen;
+}
+.stepper-water-ripple::before,.stepper-water-ripple::after{
+  content:"";position:absolute;inset:-7px;border:1px solid rgba(224,240,255,.56);
+  border-radius:50%;animation:waterDropRing .85s ease-out forwards;
+}
+.stepper-water-ripple::after{inset:-14px;opacity:.55;animation-delay:.08s}
+@keyframes waterDropRing{
+  from{transform:scale(.35);opacity:.8}
+  to{transform:scale(1.6);opacity:0}
+}
+@media(prefers-reduced-motion:reduce){
+  .stepper-water-ripple::before,.stepper-water-ripple::after{animation:none!important}
+}
