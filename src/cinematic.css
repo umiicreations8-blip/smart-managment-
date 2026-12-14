@@ -581,3 +581,28 @@ tbody tr:hover{background:rgba(215,226,234,.055)!important}
 .page-stepper .stepper-track{display:none!important}
 .page-stepper{gap:0!important}
 .page-stepper.is-expanded{gap:0!important}
+
+
+/* Minimal page picker: text-only tabs with a soft glow, no button outline or fill */
+.stepper-pages button,
+.stepper-pages button.active{
+  appearance:none!important;
+  border:0!important;
+  outline:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  border-radius:0!important;
+  padding:9px 12px!important;
+  color:rgba(224,233,242,.72)!important;
+  text-shadow:none!important;
+  -webkit-tap-highlight-color:transparent!important;
+  transition:color .22s ease,text-shadow .22s ease,transform .22s ease!important;
+}
+.stepper-pages button:hover,
+.stepper-pages button:focus-visible,
+.stepper-pages button.active{
+  color:#fff!important;
+  text-shadow:0 0 7px rgba(226,240,255,.9),0 0 18px rgba(176,205,255,.62),0 0 30px rgba(203,158,235,.38)!important;
+}
+.stepper-pages button:focus-visible{outline:0!important}
+.stepper-pages button:active{transform:scale(.96)!important}
