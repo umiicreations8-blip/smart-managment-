@@ -642,3 +642,12 @@ button,.btn{ -webkit-tap-highlight-color:transparent!important }
 .dashboard-panels .dashboard-shortcut{cursor:pointer!important}
 @media(max-width:760px){.dashboard-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}.dashboard-panels{grid-template-columns:minmax(0,1fr)!important}}
 @media(prefers-reduced-motion:reduce){.global-water-ripple,.global-water-ripple::before,.global-water-ripple::after{animation:none!important;display:none!important}}
+
+
+/* Dashboard: detected PDF row cards are the primary navigation shortcuts */
+#pdfDetectedCounts{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:14px!important}
+#pdfDetectedCounts .detected-row-shortcut{cursor:pointer!important;min-width:0!important;transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease!important}
+#pdfDetectedCounts .detected-row-shortcut:hover,
+#pdfDetectedCounts .detected-row-shortcut:focus-visible{transform:translateY(-4px)!important;border-color:rgba(205,228,255,.48)!important;box-shadow:0 15px 34px rgba(0,0,0,.28),0 0 24px rgba(174,205,255,.16)!important;outline:none!important}
+#pdfDetectedCounts .detected-row-shortcut .stathead{pointer-events:none}
+@media(max-width:760px){#pdfDetectedCounts{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}}
