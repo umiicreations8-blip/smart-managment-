@@ -80,7 +80,52 @@ export default function App() {
       .replace('<button data-page="lowstock"><span>!</span> Low Stock Report</button>', '<button data-page="lowstock"><span>!</span> Low Stock Report</button><button data-page="slow"><span>◷</span> Slow Moving</button>')
       .replace('<section class="page" id="items">', slowMovingMarkup + '<section class="page" id="items">');
     const appHost = document.querySelector('.react-app-host');
-    if (appHost) appHost.innerHTML = markup;
+    // Show the live dashboard KPI cards and make each card a direct page shortcut.
+    const dashboardMarkup = markup
+      .replace('<div class="stats" style="display:none">', '<div class="stats dashboard-kpis">')
+      .replace('<div class="dashgrid" style="display:none">', '<div class="dashgrid dashboard-panels">');
+    if (appHost) appHost.innerHTML = dashboardMarkup;
+    const dashboardRoutes = [
+      ['sItems', 'items'], ['sStore', 'store'], ['sFloor', 'floor'], ['sAlerts', 'lowstock']
+    ];
+    dashboardRoutes.forEach(([valueId, pageId]) => {
+      const card = document.getElementById(valueId)?.closest('.stat');
+      if (!card) return;
+      card.classList.add('dashboard-shortcut');
+      card.dataset.page = pageId;
+      card.setAttribute('role', 'button');
+      card.setAttribute('tabindex', '0');
+      card.setAttribute('aria-label', 'Open ' + pageId + ' page');
+    });
+    document.getElementById('inventoryBars')?.closest('.panel')?.classList.add('dashboard-shortcut');
+    const inventoryPanel = document.getElementById('inventoryBars')?.closest('.panel');
+    if (inventoryPanel) { inventoryPanel.dataset.page = 'store'; inventoryPanel.setAttribute('role','button'); inventoryPanel.setAttribute('tabindex','0'); }
+    const alertPanel = document.getElementById('dashAlerts')?.closest('.panel');
+    if (alertPanel) { alertPanel.classList.add('dashboard-shortcut'); alertPanel.dataset.page = 'lowstock'; alertPanel.setAttribute('role','button'); alertPanel.setAttribute('tabindex','0'); }
+    const activateDashboardCard = event => {
+      const card = event.target instanceof Element ? event.target.closest('.dashboard-shortcut[data-page]') : null;
+      if (card && !event.target.closest('button,a,input,select,textarea')) window.go?.(card.dataset.page);
+    };
+    const keyboardDashboardCard = event => {
+      if ((event.key === 'Enter' || event.key === ' ') && event.target instanceof Element && event.target.matches('.dashboard-shortcut[data-page]')) {
+        event.preventDefault(); window.go?.(event.target.dataset.page);
+      }
+    };
+    document.addEventListener('click', activateDashboardCard);
+    document.addEventListener('keydown', keyboardDashboardCard);
+    const globalWaterRipple = event => {
+      if (event.pointerType === 'mouse' && event.button !== 0) return;
+      const target = event.target instanceof Element ? event.target.closest('button,.btn,.dashboard-shortcut,.stepper-pages button,.toast-close') : null;
+      if (!target || target.closest('.liquid-modal-backdrop') || target.classList.contains('stepper-center')) return;
+      const rect = target.getBoundingClientRect();
+      const ripple = document.createElement('span');
+      ripple.className = 'global-water-ripple';
+      ripple.style.left = (event.clientX - rect.left) + 'px';
+      ripple.style.top = (event.clientY - rect.top) + 'px';
+      target.appendChild(ripple);
+      ripple.addEventListener('animationend', () => ripple.remove(), { once: true });
+    };
+    document.addEventListener('pointerdown', globalWaterRipple, true);
     // Remove the legacy sidebar from the DOM entirely (CSS hiding alone was not reliable).
     const legacySidebar = document.getElementById('sidebar');
     if (legacySidebar) legacySidebar.remove();
@@ -112,6 +157,9 @@ export default function App() {
       window.removeEventListener('mtr:pagechange', onPageChange);
       document.removeEventListener('pointermove', onPointerMove);
       document.removeEventListener('pointerout', resetMagnet);
+      document.removeEventListener('click', activateDashboardCard);
+      document.removeEventListener('keydown', keyboardDashboardCard);
+      document.removeEventListener('pointerdown', globalWaterRipple, true);
       window.alert = originalAlert;
       delete window.mtrNotify;
       delete window.mtrConfirm;
