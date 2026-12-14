@@ -126,3 +126,35 @@ tbody tr:hover{background:rgba(215,226,234,.055)!important}
 @media(prefers-reduced-motion:reduce){
  .ambient-scene::before,.ambient-scene::after,.ambient-blob,.brandmark,.brandmark::after{animation:none!important}
 }
+
+
+/* PDF upload controls: prevent action buttons and file inputs from colliding */
+#pdfimports .twocol{align-items:stretch;gap:20px!important}
+#pdfimports .twocol>.panel{min-width:0;display:flex;flex-direction:column;gap:12px;padding:clamp(16px,2vw,24px)!important}
+#pdfimports .sectiontitle{margin:0 0 2px}
+#pdfimports .sub{margin:0 0 4px;line-height:1.55}
+#pdfimports .field{min-width:0;width:100%;margin:0}
+#pdfimports .field input[type="file"]{
+ display:block;width:100%;max-width:100%;min-width:0;height:auto;min-height:48px;
+ padding:10px!important;line-height:1.4;white-space:normal;overflow:hidden;
+}
+#pdfimports .uploadactions{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px!important;
+ align-items:stretch;width:100%;min-width:0;margin:4px 0 2px;
+}
+#pdfimports .uploadactions .btn{
+ display:flex;align-items:center;justify-content:center;width:100%;min-width:0;
+ min-height:46px;height:auto;padding:11px 13px!important;margin:0!important;
+ white-space:normal;overflow-wrap:anywhere;text-align:center;line-height:1.3;
+}
+#pdfimports .cloudprogress{width:100%;margin:8px 0 3px}
+#pdfimports .progressmeta{display:flex;flex-wrap:wrap;gap:5px 12px}
+#pdfimports .progressmeta span,#pdfimports .progressmeta b{min-width:0}
+#pdfimports .progresseta,#pdfimports .hint{overflow-wrap:anywhere;line-height:1.5}
+#pdfimports #pdf_history{min-width:0;overflow-x:auto}
+@media(max-width:520px){
+ #pdfimports .twocol{grid-template-columns:minmax(0,1fr)!important;gap:14px!important}
+ #pdfimports .uploadactions{grid-template-columns:minmax(0,1fr);gap:9px!important}
+ #pdfimports .uploadactions .btn{min-height:44px}
+ #pdfimports .panel{padding:16px!important}
+}
