@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MTR Material Management</title>
+<style>
+:root{--navy:#14243a;--blue:#1769aa;--bg:#f3f6fa;--line:#e2e8f0;--text:#172334;--muted:#66758a;--green:#16834a;--red:#c0392b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,Roboto,Arial}
+header{background:var(--navy);color:white;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header h1{font-size:20px;margin:0}header small{color:#c6d4e5}
+nav{display:flex;gap:8px;flex-wrap:wrap;background:white;padding:10px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2}
+button,.tab{border:0;border-radius:8px;padding:10px 14px;background:#eaf0f7;color:#1c3858;font-weight:650;cursor:pointer}
+.tab.active,button.primary{background:var(--blue);color:white}button.danger{background:#fff0ef;color:var(--red)}button:disabled{opacity:.5}
+main{max-width:1100px;margin:22px auto;padding:0 14px}.page{display:none}.page.active{display:block}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:16px 0}
+.card,.panel{background:white;border:1px solid var(--line);border-radius:12px;padding:16px}
+.card span{display:block;color:var(--muted);font-size:13px}.card strong{font-size:27px;display:block;margin-top:6px}
+h2{font-size:21px;margin:8px 0 14px}h3{font-size:16px;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+label{display:block;font-size:13px;font-weight:650;color:#42536a;margin:0 0 5px}
+input,select{width:100%;padding:11px;border:1px solid #ccd6e2;border-radius:8px;background:white;font:inherit;color:var(--text);margin-bottom:12px}
+input[type=file]{padding:8px} .hint{font-size:12px;color:var(--muted);margin:-7px 0 12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.notice{padding:11px 13px;border-radius:8px;background:#eef6ff;color:#1d5688;margin:10px 0;font-size:13px}
+.table-wrap{overflow:auto;background:white;border:1px solid var(--line);border-radius:10px;margin-top:12px}
+table{width:100%;border-collapse:collapse;min-width:600px}th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);font-size:13px}th{background:#f7f9fc;color:#53647a}
+.empty{text-align:center;color:var(--muted);padding:24px}.positive{color:var(--green);font-weight:700}.negative{color:var(--red);font-weight:700}
+@media(max-width:520px){header{padding:14px}main{margin:14px auto}.tab{padding:9px 10px;font-size:13px}}
+</style></head>
+<body>
+<header><div><h1>MTR Material Management</h1><small>Store • Issue • Received</small></div><small id="today"></small></header>
+<nav>
+<button class="tab active" data-page="dashboard">Dashboard</button><button class="tab" data-page="items">Items / Stock</button><button class="tab" data-page="issue">Issue</button><button class="tab" data-page="received">Received</button><button class="tab" data-page="history">History</button>
+</nav>
+<main>
+<section id="dashboard" class="page active"><h2>Dashboard</h2><div class="cards">
+<div class="card"><span>Total Items</span><strong id="countItems">0</strong></div><div class="card"><span>Total Stock Units</span><strong id="totalStock">0</strong></div><div class="card"><span>Issued Units</span><strong id="totalIssued">0</strong></div><div class="card"><span>Received Units</span><strong id="totalReceived">0</strong></div></div>
+<div class="panel"><h3>Recent transactions</h3><div id="recent"></div></div></section>
+<section id="items" class="page"><h2>Items / Store Stock</h2><div class="panel"><h3>Add new item</h3><form id="itemForm"><div class="grid"><div><label>Item code</label><input id="itemCode" required placeholder="e.g. MTR-001"></div><div><label>Item name</label><input id="itemName" required placeholder="Item name"></div><div><label>Unit</label><input id="itemUnit" placeholder="Nos / Meter / Kg" value="Nos"></div><div><label>Opening stock</label><input id="itemQty" type="number" min="0" step="any" value="0" required></div></div><button class="primary">Save item</button></form></div><div class="table-wrap"><table><thead><tr><th>Code</th><th>Item</th><th>Unit</th><th>Available stock</th></tr></thead><tbody id="itemsRows"></tbody></table></div></section>
+<section id="issue" class="page"><h2>Issue Material</h2><div class="panel"><form id="issueForm"><div class="grid"><div><label>Item code</label><input id="issueCode" list="itemCodes" required placeholder="Enter / scan code"><datalist id="itemCodes"></datalist></div><div><label>Item name (auto detected)</label><input id="issueName" readonly></div><div><label>Available stock</label><input id="issueAvailable" readonly></div><div><label>Issue quantity</label><input id="issueQty" type="number" min="0.01" step="any" required></div><div><label>Issued to / Person name</label><input id="issuePerson" required></div><div><label>Date</label><input id="issueDate" type="date" required></div><div><label>Voucher upload (optional)</label><input id="issueVoucher" type="file" accept="image/*,.pdf"></div></div><p class="hint">Issue save karne par available store stock automatically minus hoga.</p><button class="primary">Save issue</button></form></div></section>
+<section id="received" class="page"><h2>Received Material</h2><div class="panel"><form id="receivedForm"><div class="grid"><div><label>Item code</label><input id="receivedCode" list="itemCodes" required placeholder="Enter / scan code"></div><div><label>Item name (auto detected)</label><input id="receivedName" readonly></div><div><label>Received quantity</label><input id="receivedQty" type="number" min="0.01" step="any" required></div><div><label>Received from / Person name</label><input id="receivedPerson" required></div><div><label>Date</label><input id="receivedDate" type="date" required></div><div><label>Voucher upload (optional)</label><input id="receivedVoucher" type="file" accept="image/*,.pdf"></div></div><p class="hint">Received save karne par quantity automatically store stock mein add hogi.</p><button class="primary">Save received entry</button></form></div><div class="table-wrap"><table><thead><tr><th>Date</th><th>Code</th><th>Item</th><th>Qty</th><th>Received from</th><th>Voucher</th></tr></thead><tbody id="receivedRows"></tbody></table></div></section>
+<section id="history" class="page"><h2>Transaction History</h2><div class="table-wrap"><table><thead><tr><th>Date</th><th>Type</th><th>Code</th><th>Item</th><th>Qty</th><th>Person</th><th>Voucher</th></tr></thead><tbody id="historyRows"></tbody></table></div></section>
+</main>
+<script>
+const KEY='mtr-material-manager-v1';
+let db=JSON.parse(localStorage.getItem(KEY)||'{"items":[],"transactions":[]}');
+const $=id=>document.getElementById(id);
+const today=new Date().toISOString().slice(0,10);$('today').textContent=new Date().toLocaleDateString();
+$('issueDate').value=today;$('receivedDate').value=today;
+function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function item(code){return db.items.find(x=>x.code.toLowerCase()===code.trim().toLowerCase())}
+function stock(code){const it=item(code);return it?it.opening+db.transactions.filter(t=>t.code===it.code).reduce((a,t)=>a+(t.type==='Received'?t.qty:-t.qty),0):0}
+function sync(codePrefix){const code=$(codePrefix+'Code').value.trim(),it=item(code);$(codePrefix+'Name').value=it?it.name:'';if(codePrefix==='issue')$('issueAvailable').value=it?stock(it.code)+' '+it.unit:'';
+}
+$('issueCode').addEventListener('input',()=>sync('issue'));$('receivedCode').addEventListener('input',()=>sync('received'));
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab,.page').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.page).classList.add('active');render()}));
+$('itemForm').addEventListener('submit',e=>{e.preventDefault();const code=$('itemCode').value.trim();if(item(code))return alert('This item code already exists.');db.items.push({code,name:$('itemName').value.trim(),unit:$('itemUnit').value.trim()||'Nos',opening:Number($('itemQty').value)});e.target.reset();$('itemUnit').value='Nos';$('itemQty').value='0';save();alert('Item saved.')});
+async function voucher(input){const f=input.files[0];if(!f)return null;if(f.size>1500000){alert('Voucher file 1.5 MB se chhoti rakhein.');throw Error('File too large')}return {name:f.name,data:await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(f)})}}
+$('issueForm').addEventListener('submit',async e=>{e.preventDefault();const it=item($('issueCode').value);if(!it)return alert('Item code inventory mein nahi mila. Pehle item add karein.');const qty=Number($('issueQty').value);if(qty<=0||qty>stock(it.code))return alert('Quantity available stock se zyada nahi ho sakti. Available: '+stock(it.code));try{const file=await voucher($('issueVoucher'));db.transactions.unshift({id:Date.now(),type:'Issue',code:it.code,name:it.name,qty,person:$('issuePerson').value.trim(),date:$('issueDate').value,voucher:file});e.target.reset();$('issueDate').value=today;$('issueName').value='';$('issueAvailable').value='';save();alert('Issue saved. Store stock minus ho gaya.')}catch(err){if(err.message!=='File too large')alert('Voucher read nahi ho saka.')}});
+$('receivedForm').addEventListener('submit',async e=>{e.preventDefault();const it=item($('receivedCode').value);if(!it)return alert('Item code inventory mein nahi mila. Pehle item add karein.');const qty=Number($('receivedQty').value);if(qty<=0)return alert('Valid quantity enter karein.');try{const file=await voucher($('receivedVoucher'));db.transactions.unshift({id:Date.now(),type:'Received',code:it.code,name:it.name,qty,person:$('receivedPerson').value.trim(),date:$('receivedDate').value,voucher:file});e.target.reset();$('receivedDate').value=today;$('receivedName').value='';save();alert('Received entry saved. Stock add ho gaya.')}catch(err){if(err.message!=='File too large')alert('Voucher read nahi ho saka.')}});
+function voucherCell(v){return v?'<a download="'+esc(v.name)+'" href="'+v.data+'">View / Download</a>':'—'}
+function row(t,withType){return '<tr><td>'+esc(t.date)+'</td>'+(withType?'<td>'+t.type+'</td>':'')+'<td>'+esc(t.code)+'</td><td>'+esc(t.name)+'</td><td>'+t.qty+'</td><td>'+esc(t.person)+'</td><td>'+voucherCell(t.voucher)+'</td></tr>'}
+function render(){
+$('countItems').textContent=db.items.length;$('totalStock').textContent=db.items.reduce((a,x)=>a+stock(x.code),0);$('totalIssued').textContent=db.transactions.filter(t=>t.type==='Issue').reduce((a,t)=>a+t.qty,0);$('totalReceived').textContent=db.transactions.filter(t=>t.type==='Received').reduce((a,t)=>a+t.qty,0);
+$('itemsRows').innerHTML=db.items.map(x=>'<tr><td>'+esc(x.code)+'</td><td>'+esc(x.name)+'</td><td>'+esc(x.unit)+'</td><td>'+stock(x.code)+'</td></tr>').join('')||'<tr><td colspan="4" class="empty">No items added yet.</td></tr>';
+$('itemCodes').innerHTML=db.items.map(x=>'<option value="'+esc(x.code)+'">'+esc(x.name)+'</option>').join('');
+$('receivedRows').innerHTML=db.transactions.filter(t=>t.type==='Received').map(t=>row(t,false)).join('')||'<tr><td colspan="6" class="empty">No received entries yet.</td></tr>';
+$('historyRows').innerHTML=db.transactions.map(t=>row(t,true)).join('')||'<tr><td colspan="7" class="empty">No transactions yet.</td></tr>';
+$('recent').innerHTML=db.transactions.slice(0,5).map(t=>'<p><b>'+t.type+'</b> · '+esc(t.name)+' ('+esc(t.code)+') · '+t.qty+' · '+esc(t.person)+' <small>— '+esc(t.date)+'</small></p>').join('')||'<p class="empty">No transactions yet.</p>';
+}
+render();
+</script></body></html>
