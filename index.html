@@ -43,7 +43,7 @@ const $=id=>document.getElementById(id),today=new Date().toISOString().slice(0,1
 ['issueDate','receivedDate'].forEach(id=>$(id).value=today);
 const thresholds={KGS:100,NOS:500,MTR:500,SET:100,PAD:100};
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));render();if(window.mtrCloud&&window.mtrCloud.ready){window.mtrCloud.db.collection('mtrData').doc('main').set({data:db,updatedAt:firebase.firestore.FieldValue.serverTimestamp()}).catch(e=>console.error('Cloud sync failed',e));}}
 function getItem(code){return db.items.find(i=>i.code.toLowerCase()===String(code||'').trim().toLowerCase())}
 function issued(code){return db.tx.filter(t=>t.type==='Issue'&&t.code===code).reduce((a,t)=>a+t.qty,0)}
 function storeQty(i){return Number(i.opening||0)-issued(i.code)}
@@ -79,10 +79,59 @@ function backup(){download('mtr-backup.json',JSON.stringify(db,null,2),'applicat
 function download(name,data,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
 const pdfStoreKey='mtr-pdf-imports-v1';
 let pdfRecords=[];try{pdfRecords=JSON.parse(localStorage.getItem(pdfStoreKey))||[]}catch(e){}
+function cloudLabel(msg){const el=$('cloud_status');if(el)el.textContent=msg;}
+function setProgress(type,n){const bar=$('progress_'+type);if(bar){bar.style.width=Math.max(0,Math.min(100,n))+'%';if(n>=100)bar.classList.add('done');else bar.classList.remove('done');}}
+async function syncCloudOnStart(){
+ if(!window.mtrCloud||!window.mtrCloud.ready){cloudLabel('Firebase initialize nahi hua: '+(window.mtrCloud&&window.mtrCloud.error||'network check karein'));return;}
+ try{
+  const snap=await window.mtrCloud.db.collection('mtrData').doc('main').get();
+  if(snap.exists&&snap.data().data){db=snap.data().data;db.items=db.items||[];db.tx=db.tx||[];localStorage.setItem(KEY,JSON.stringify(db));render();}
+  const qs=await window.mtrCloud.db.collection('mtrPdfUploads').get();
+  pdfRecords=qs.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(b.uploadedAt||'').localeCompare(a.uploadedAt||''));
+  localStorage.setItem(pdfStoreKey,JSON.stringify(pdfRecords));showPdfHistory();
+  cloudLabel('✓ Firebase cloud connected — online sync active.');
+ }catch(e){cloudLabel('Firebase access error: '+e.message+' — Firestore/Storage rules check karein.');}
+}
 function showPdfHistory(){const el=$('pdf_history');if(!el)return;el.innerHTML=pdfRecords.map(p=>'<div class="alert good" style="margin:7px 0"><span><b>'+esc(p.type)+'</b> · '+esc(p.name)+'</span><small>'+p.pages+' pages</small></div>').join('')||'<p class="hint">No PDFs uploaded yet.</p>';}
-async function readImport(type){const file=$('upload_'+type).files[0],out=$('result_'+type);if(!file)return alert('Pehle '+type+' PDF select karein.');out.textContent='PDF read ho rahi hai...';try{if(!window.pdfjsLib)throw Error('PDF reader load nahi hua. Internet connection check karein.');const pdf=await pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;let extracted='';for(let n=1;n<=pdf.numPages;n++){const pg=await pdf.getPage(n);const tc=await pg.getTextContent();extracted+=tc.items.map(x=>x.str).join(' ')+'\n';}if(!extracted.trim())throw Error('PDF mein selectable text nahi mila. Scanned PDF ke liye OCR zaroori hai.');window.pendingPdfText=window.pendingPdfText||{};window.pendingPdfText[type]={name:file.name,pages:pdf.numPages,text:extracted};out.innerHTML='<b>'+pdf.numPages+' pages read ho gaye.</b><p>'+esc(extracted.slice(0,900))+'</p><button class="btn primary" type="button" id="savepdf_'+type+'">Save PDF record</button><p class="hint">Ye report alag category mein save hogi. Stock quantities abhi automatically change nahi hongi; pehle extracted rows verify karna zaroori hai.</p>';$('savepdf_'+type).onclick=()=>savePdfRecord(type);}catch(err){out.textContent=err.message;}}
-function savePdfRecord(type){const p=window.pendingPdfText&&window.pendingPdfText[type];if(!p)return;try{pdfRecords.unshift({type:type.toUpperCase(),name:p.name,pages:p.pages,text:p.text,uploadedAt:new Date().toISOString()});localStorage.setItem(pdfStoreKey,JSON.stringify(pdfRecords));delete window.pendingPdfText[type];$('result_'+type).textContent='PDF record successfully save ho gaya.';showPdfHistory();}catch(e){alert('Browser storage full. Choti PDF upload karein.');}}
+async function readImport(type){
+ const file=$('upload_'+type).files[0],out=$('result_'+type);if(!file)return alert('Pehle '+type+' PDF select karein.');
+ out.textContent='PDF read ho rahi hai...';setProgress(type,3);
+ try{
+  if(!window.mtrCloud||!window.mtrCloud.ready)throw Error('Firebase initialize nahi hua. Page refresh karein.');
+  if(!window.pdfjsLib)throw Error('PDF reader load nahi hua. Internet connection check karein.');
+  const pdf=await pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;let extracted='';
+  for(let n=1;n<=pdf.numPages;n++){const pg=await pdf.getPage(n);const tc=await pg.getTextContent();extracted+=tc.items.map(x=>x.str).join(' ')+'\n';setProgress(type,Math.round(5+72*n/pdf.numPages));}
+  if(!extracted.trim())throw Error('PDF mein selectable text nahi mila. Scanned PDF ke liye OCR zaroori hai.');
+  window.pendingPdfText=window.pendingPdfText||{};window.pendingPdfText[type]={name:file.name,pages:pdf.numPages,text:extracted,file:file};
+  out.innerHTML='<b>'+pdf.numPages+' pages read ho gaye.</b><p>'+esc(extracted.slice(0,900))+'</p><button class="btn primary" type="button" id="savepdf_'+type+'">Upload to Firebase</button><p class="hint">Upload par isi category ki purani PDF replace ho jayegi. Ye upload PDF ko cloud mein save karta hai; stock quantities abhi auto-import nahi hotin.</p>';
+  setProgress(type,80);$('savepdf_'+type).onclick=()=>savePdfRecord(type);
+ }catch(err){out.textContent=err.message;setProgress(type,0);}
+}
+async function savePdfRecord(type){
+ const p=window.pendingPdfText&&window.pendingPdfText[type];if(!p)return;const out=$('result_'+type);
+ try{
+  const col=window.mtrCloud.db.collection('mtrPdfUploads');const old=await col.where('type','==',type.toUpperCase()).get();
+  for(const d of old.docs){const data=d.data();if(data.storagePath){try{await window.mtrCloud.storage.ref(data.storagePath).delete();}catch(e){if(e.code!=='storage/object-not-found')throw e;}}await d.ref.delete();}
+  setProgress(type,84);
+  const id=type+'-'+Date.now();const safeName=p.name.replace(/[^a-zA-Z0-9._-]/g,'_');const path='mtr-pdfs/'+type+'/'+id+'-'+safeName;
+  const task=window.mtrCloud.storage.ref(path).put(p.file,{contentType:'application/pdf'});
+  task.on('state_changed',snap=>setProgress(type,84+Math.round(15*snap.bytesTransferred/Math.max(1,snap.totalBytes))),e=>{out.textContent='Upload failed: '+e.message;},async()=>{
+   try{const meta={type:type.toUpperCase(),name:p.name,pages:p.pages,storagePath:path,size:p.file.size,uploadedAt:new Date().toISOString()};
+    await col.doc(id).set(meta);pdfRecords.unshift(Object.assign({id:id},meta));localStorage.setItem(pdfStoreKey,JSON.stringify(pdfRecords));delete window.pendingPdfText[type];setProgress(type,100);out.textContent='✓ PDF Firebase par upload ho gayi. Is category ki purani PDF replace kar di.';
+    showPdfHistory();
+   }catch(e){out.textContent='Metadata save error: '+e.message;}
+  });
+ }catch(e){out.textContent='Upload error: '+e.message;setProgress(type,0);}
+}
+async function deleteOldPdf(type){
+ if(!confirm('Kya '+type.toUpperCase()+' ki purani PDF cloud se permanently delete karni hai?'))return;
+ try{const col=window.mtrCloud.db.collection('mtrPdfUploads');const snap=await col.where('type','==',type.toUpperCase()).get();
+  for(const d of snap.docs){const p=d.data();if(p.storagePath){try{await window.mtrCloud.storage.ref(p.storagePath).delete();}catch(e){if(e.code!=='storage/object-not-found')throw e;}}await d.ref.delete();}
+  pdfRecords=pdfRecords.filter(p=>p.type!==type.toUpperCase());localStorage.setItem(pdfStoreKey,JSON.stringify(pdfRecords));showPdfHistory();$('result_'+type).textContent='Purana '+type+' PDF data delete ho gaya.';setProgress(type,0);
+ }catch(e){alert('Delete error: '+e.message);}
+}
 ['store','inventory','issue','slow'].forEach(type=>{$('read_'+type).addEventListener('click',()=>readImport(type));});
 showPdfHistory();
+syncCloudOnStart();
 render();
 </script></body></html>
