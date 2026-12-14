@@ -107,23 +107,30 @@ function parseInventoryRows(lines){
  const out=[];
  const codeRe=/\b[A-Z]{2,3}\d{3,4}-\d{4,8}-\d{2}-\d{3}\b/g;
  const unitRe=/\b(KGS|NOS|MTR|SET|PAD|GLN)\b/i;
- // Legacy code is a separate column immediately after Item Code. Remove
- // only that first token; never strip numbers that are part of the description.
  const legacyStart=/^(?:[A-Z]{1,5}\d{2,10}|\d{3,12})\b[\s|,;:-]*/i;
- for(const raw of lines){
-  const line=String(raw||'').replace(/\s+/g,' ').trim();if(!line)continue;
+ const clean=s=>String(s||'').replace(/\s+/g,' ').replace(/^[\s|,;:-]+|[\s|,;:-]+$/g,'').trim();
+ for(let n=0;n<lines.length;n++){
+  const line=clean(lines[n]);if(!line)continue;
   const codes=[...line.matchAll(codeRe)];if(!codes.length)continue;
   for(const m of codes){
-   const tail=line.slice(m.index+m[0].length);
-   const u=unitRe.exec(tail);if(!u)continue;
-   let name=tail.slice(0,u.index).trim().replace(legacyStart,'').replace(/^[\s|,;:-]+|[\s|,;:-]+$/g,'').replace(/\s+/g,' ').trim();
+   const tail=line.slice(m.index+m[0].length),u=unitRe.exec(tail);if(!u)continue;
+   let name=clean(tail.slice(0,u.index).replace(legacyStart,''));
    const after=tail.slice(u.index+u[0].length).trim();
    const nums=after.match(/-?\d[\d,]*(?:\.\d+)?/g)||[];
    if(nums.length<4)continue;
    const vals=nums.slice(-4).map(v=>Number(v.replace(/,/g,'')));
-   if(vals.some(v=>!Number.isFinite(v)))continue;
-   // Skip rows with no usable description rather than importing a fake name.
-   if(!name)continue;
+   if(vals.some(v=>!Number.isFinite(v))||!name)continue;
+   // PDF descriptions can wrap onto the next extracted text line. Append
+   // nearby continuation text until the next item-code row or numeric stock row.
+   const continuation=[];
+   for(let k=n+1;k<lines.length&&k<=n+3;k++){
+    const next=clean(lines[k]);if(!next)continue;
+    if(codeRe.test(next)){codeRe.lastIndex=0;break;}codeRe.lastIndex=0;
+    if(unitRe.test(next)&&((next.match(/-?\d[\d,]*(?:\.\d+)?/g)||[]).length>=3))break;
+    if(/^(sr\.?|item code|legacy code|item description|uom|stock|printed by|page \d+)/i.test(next))break;
+    if(/[A-Za-z]/.test(next))continuation.push(next);
+   }
+   if(continuation.length)name=clean(name+' '+continuation.join(' '));
    out.push({code:m[0],name,unit:u[0].toUpperCase(),opening:vals[0],received:vals[1],issued:vals[2],closing:vals[3]});
   }
  }
