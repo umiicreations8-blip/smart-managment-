@@ -104,7 +104,7 @@ function pdfLines(items){
  return rows.sort((a,b)=>b.y-a.y).map(r=>r.parts.sort((a,b)=>a.x-b.x).map(p=>p.s).join(' ').replace(/\s+/g,' ').trim()).filter(Boolean);
 }
 function parseInventoryItems(pages){
- const out=[],codeRe=/\b[A-Z]{2,3}\d{3,4}-\d{4,8}-\d{2}-\d{3}\b/g,unitRe=/\b(KGS|NOS|MTR|SET|PAD|GLN)\b/i;
+ const out=[],codeRe=/\b[A-Z]{2,3}\d{3,4}-\d{4,10}-\d{2}-\d{3}\b/g,unitRe=/\b(KGS|NOS|MTR|SET|PAD|GLN)\b/i;
  for(const page of pages){
   const items=(page.items||[]).filter(it=>it.str&&it.str.trim()).map(it=>({x:it.transform[4],y:it.transform[5],s:it.str.trim()}));
   const codes=[];
