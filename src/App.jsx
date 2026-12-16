@@ -169,11 +169,11 @@ export default function App() {
     runtime.id = 'mtr-legacy-runtime';
     runtime.textContent = legacyLogic + `
       function renderSlowMoving(){
-        const rows=(db.pdfImports&&Array.isArray(db.pdfImports.slow))?db.pdfImports.slow:[];
+        const rows=Array.isArray(db.excelImports?.slow)?db.excelImports.slow:(db.pdfImports&&Array.isArray(db.pdfImports.slow)?db.pdfImports.slow:[]);
         const query=(document.getElementById('slowSearch')?.value||'').toLowerCase();
         const filtered=rows.filter(r=>[r.code,r.name,r.unit].join(' ').toLowerCase().includes(query));
         const body=document.getElementById('slowRows');
-        if(body) body.innerHTML=filtered.map(r=>'<tr><td class="code">'+esc(r.code)+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.unit)+'</td><td>'+Number(r.opening||0)+'</td><td>'+Number(r.issued||0)+'</td><td>'+Number(r.closing||0)+'</td></tr>').join('')||empty(6,rows.length?'No matching slow-moving materials':'No Slow Moving Excel imported yet. Upload it from Excel Upload Center.');
+        if(body) body.innerHTML=filtered.map(r=>'<tr><td class="code">'+esc(r.code)+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.unit)+'</td><td>'+Number(r.opening||0)+'</td><td>'+Number(r.issued||0)+'</td><td>'+Number(r.closing||0)+'</td><td>'+Number(r.rate||0).toLocaleString('en-PK',{maximumFractionDigits:2})+'</td><td>'+Number(r.value||0).toLocaleString('en-PK',{maximumFractionDigits:2})+'</td></tr>').join('')||empty(8,rows.length?'No matching slow-moving materials':'No Slow Moving Excel imported yet. Upload it from Excel Upload Center.');
         const count=document.getElementById('slowCount'); if(count)count.textContent=rows.length.toLocaleString();
         const shown=document.getElementById('slowShown'); if(shown)shown.textContent=filtered.length.toLocaleString();
         const qty=document.getElementById('slowQty'); if(qty)qty.textContent=rows.reduce((sum,r)=>sum+Number(r.closing||0),0).toLocaleString();
