@@ -99,7 +99,8 @@ async function deleteOldImport(type){
  await window.mtrCloud.db.collection('mtrData').doc('main').set({data:db,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});const snap=await window.mtrCloud.db.collection('mtrExcelUploads').where('type','==',label).get();for(const d of snap.docs)await d.ref.delete();pdfRecords=pdfRecords.filter(p=>String(p.type).toUpperCase()!==label);localStorage.setItem(KEY,JSON.stringify(db));localStorage.setItem(pdfStoreKey,JSON.stringify(pdfRecords));showPdfHistory();render();$('result_'+type).textContent='✓ Old '+label+' Excel data deleted.';
  }catch(err){$('result_'+type).textContent='Delete failed: '+err.message;}
 }
-window.readExcelImport=readExcelImport;window.importExcelRows=importExcelRows;window.deleteOldImport=deleteOldImport;\n['store','inventory','issue','slow'].forEach(type=>{const btn=$('read_'+type);if(btn){btn.onclick=(ev)=>{ev.preventDefault();readExcelImport(type);};}});
+window.readExcelImport=readExcelImport;window.importExcelRows=importExcelRows;window.deleteOldImport=deleteOldImport;
+['store','inventory','issue','slow'].forEach(type=>{const btn=$('read_'+type);if(btn){btn.onclick=(ev)=>{ev.preventDefault();readExcelImport(type);};}});
 showPdfHistory();
 syncCloudOnStart();
 render();
