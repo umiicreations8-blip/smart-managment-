@@ -55,7 +55,7 @@ async function syncCloudOnStart(){
  try{await window.mtrCloud.authReady;if(!window.mtrCloud.ready)throw Error(window.mtrCloud.error||'Firebase sign-in failed');
   const snap=await window.mtrCloud.db.collection('mtrData').doc('main').get();
   if(snap.exists&&snap.data().data){db=snap.data().data;db.items=db.items||[];db.tx=db.tx||[];localStorage.setItem(KEY,JSON.stringify(db));render();}else{await window.mtrCloud.db.collection('mtrData').doc('main').set({data:db,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});}
-  const qs=await window.mtrCloud.db.collection('mtrPdfUploads').get();
+  const qs=await window.mtrCloud.db.collection('mtrExcelUploads').get();
   pdfRecords=qs.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(b.uploadedAt||'').localeCompare(a.uploadedAt||''));
   localStorage.setItem(pdfStoreKey,JSON.stringify(pdfRecords));showPdfHistory();
   cloudLabel('✓ Firebase cloud connected — online sync active.');
