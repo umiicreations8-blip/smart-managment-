@@ -111,7 +111,7 @@ export default function App() {
     const appHost = document.querySelector('.react-app-host');
     // Keep the dashboard focused on detected-row cards; remove the quantity KPI boxes.
     const dashboardMarkup = markup
-      .replace('<div class="panel" style="margin:14px 0">', '<div class="panel itr-dashboard-card" role="button" tabindex="0" data-page="itr" onclick="go(\'itr\')"><div class="panelhead"><h3>Unit 2 ITR Total Cost</h3><small>Open ITR detail</small></div><strong id="itrDashboardValue" class="itr-dashboard-value">PKR 0</strong><p class="hint">Upload the Unit 2 ITR Excel report to calculate item-wise cost.</p></div><div class="panel" style="margin:14px 0">')
+      .replace('<div class="stats dashboard-cost-stats"><div class="stat"><div class="stathead">Store Total Value</div><strong id="dashboardStoreValue">PKR 0</strong></div><div class="stat"><div class="stathead">Floor / WIP Total Value</div><strong id="dashboardFloorValue">PKR 0</strong></div></div><div class="panel" style="margin:14px 0">', '<div class="panel itr-dashboard-card" role="button" tabindex="0" data-page="itr" onclick="go(\'itr\')"><div class="panelhead"><h3>Unit 2 ITR Total Cost</h3><small>Open ITR detail</small></div><strong id="itrDashboardValue" class="itr-dashboard-value">PKR 0</strong><p class="hint">Upload the Unit 2 ITR Excel report to calculate item-wise cost.</p></div><div class="panel" style="margin:14px 0">')
       .replace(/<div class="stats" style="display:none">[\s\S]*?<div class="panel" style="margin:14px 0">/, '<div class="panel" style="margin:14px 0">')
       .replace('<div class="dashgrid" style="display:none">', '<div class="dashgrid dashboard-panels">');
     if (appHost) appHost.innerHTML = dashboardMarkup;
