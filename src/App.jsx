@@ -17,7 +17,7 @@ export default function App() {
   const [confirmation, setConfirmation] = useState(null);
   const pageSequence = [
     ['dashboard', 'Dashboard'], ['store', 'Store Inventory'], ['floor', 'Floor / WIP'],
-    ['slow', 'Slow Moving'], ['itr', 'Unit 2 ITR'], ['items', 'Items Management'], ['pdfimports', 'PDF Upload'],
+    ['slow', 'Slow Moving'], ['itr', 'Unit 2 ITR'], ['items', 'Items Management'], ['pdfimports', 'Excel Upload'],
     ['lowstock', 'Low Stock'], ['issue', 'Issue Material'], ['received', 'Received Records'],
     ['history', 'History'], ['reports', 'Reports']
   ];
@@ -144,7 +144,7 @@ export default function App() {
         const query=(document.getElementById('slowSearch')?.value||'').toLowerCase();
         const filtered=rows.filter(r=>[r.code,r.name,r.unit].join(' ').toLowerCase().includes(query));
         const body=document.getElementById('slowRows');
-        if(body) body.innerHTML=filtered.map(r=>'<tr><td class="code">'+esc(r.code)+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.unit)+'</td><td>'+Number(r.opening||0)+'</td><td>'+Number(r.issued||0)+'</td><td>'+Number(r.closing||0)+'</td></tr>').join('')||empty(6,rows.length?'No matching slow-moving materials':'No Slow Moving PDF imported yet. Upload it from PDF Upload Center.');
+        if(body) body.innerHTML=filtered.map(r=>'<tr><td class="code">'+esc(r.code)+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.unit)+'</td><td>'+Number(r.opening||0)+'</td><td>'+Number(r.issued||0)+'</td><td>'+Number(r.closing||0)+'</td></tr>').join('')||empty(6,rows.length?'No matching slow-moving materials':'No Slow Moving Excel imported yet. Upload it from Excel Upload Center.');
         const count=document.getElementById('slowCount'); if(count)count.textContent=rows.length.toLocaleString();
         const shown=document.getElementById('slowShown'); if(shown)shown.textContent=filtered.length.toLocaleString();
         const qty=document.getElementById('slowQty'); if(qty)qty.textContent=rows.reduce((sum,r)=>sum+Number(r.closing||0),0).toLocaleString();
