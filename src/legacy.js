@@ -61,141 +61,45 @@ async function syncCloudOnStart(){
   cloudLabel('✓ Firebase cloud connected — online sync active.');
  }catch(e){cloudLabel('Firebase access error: '+e.message+' — Firestore rules check karein.');}
 }
-function showPdfHistory(){const el=$('pdf_history');if(!el)return;el.innerHTML=pdfRecords.map(p=>'<div class="alert good" style="margin:7px 0"><span><b>'+esc(p.type)+'</b> · '+esc(p.name)+'</span><small>'+p.pages+' pages</small></div>').join('')||'<p class="hint">No PDFs uploaded yet.</p>';}
-
-function pdfLines(items){
- const sorted=items.filter(it=>it.str&&it.str.trim()).map(it=>({x:it.transform[4],y:it.transform[5],s:it.str.trim()})).sort((a,b)=>b.y-a.y||a.x-b.x);
- const rows=[];for(const it of sorted){let row=rows.find(r=>Math.abs(r.y-it.y)<=2.5);if(!row){row={y:it.y,parts:[]};rows.push(row);}row.parts.push(it);}
- return rows.sort((a,b)=>b.y-a.y).map(r=>r.parts.sort((a,b)=>a.x-b.x).map(p=>p.s).join(' ').replace(/\s+/g,' ').trim()).filter(Boolean);
-}
-function parseInventoryItems(pages){
- const out=[],codeRe=/\b[A-Z]{2,3}\d{3,4}-\d{4,10}-\d{2}-\d{3}\b/g,unitRe=/\b(KGS|NOS|MTR|SET|PAD|GLN)\b/i;
- for(const page of pages){
-  const items=(page.items||[]).filter(it=>it.str&&it.str.trim()).map(it=>({x:it.transform[4],y:it.transform[5],s:it.str.trim()}));
-  const codes=[];
-  // PDF.js sometimes splits the last part of WIP codes onto the next text line
-  // (for example "WIP005-0100000084-10-" + "026"). Rebuild code candidates
-  // from nearby fragments in the same item-code column before matching.
-  const codePattern=/\b[A-Z]{2,3}\d{3,4}-\d{4,10}-\d{2}-\d{3}\b/g;
-  for(const it of items){
-   const candidates=[it.s];
-   const neighbors=items.filter(other=>Math.abs(other.x-it.x)<=4&&Math.abs(other.y-it.y)<=18)
-    .sort((a,b)=>b.y-a.y);
-   if(neighbors.length>1)candidates.push(neighbors.map(x=>x.s).join('').replace(/\s+/g,''));
-   for(const candidate of candidates){
-    const m=candidate.match(codePattern);
-    if(m){codes.push({x:it.x,y:it.y,code:m[0]});break;}
-   }
-  }
-  const codeMap=new Map();codes.forEach(c=>codeMap.set(c.code+'|'+Math.round(c.x),c));
-  codes.splice(0,codes.length,...codeMap.values());
-  for(const c of codes){
-   const near=items.filter(it=>Math.abs(it.y-c.y)<=2.8);
-   const descParts=items.filter(it=>it.x>=305&&it.x<505&&Math.abs(it.y-c.y)<=8.5)
-    .filter(it=>{const nearest=codes.reduce((best,x)=>Math.abs(x.y-it.y)<Math.abs(best.y-it.y)?x:best,codes[0]);return nearest===c;})
-    .sort((a,b)=>b.y-a.y||a.x-b.x);
-   const name=descParts.map(it=>it.s).join(' ').replace(/\s+/g,' ').trim();
-   const unitItem=near.find(it=>it.x>=500&&it.x<560&&unitRe.test(it.s));
-   if(!unitItem||!name)continue;
-   const getNum=(lo,hi)=>{const found=near.filter(it=>it.x>=lo&&it.x<hi).sort((a,b)=>a.x-b.x).map(it=>it.s.match(/-?\d[\d,]*(?:\.\d+)?/)).filter(Boolean);return found.length?Number(found[0][0].replace(/,/g,'')):NaN;};
-   const vals=[getNum(560,635),getNum(635,715),getNum(715,780),getNum(780,850)];
-   if(vals.some(v=>!Number.isFinite(v)))continue;
-   out.push({code:c.code,name,unit:(unitItem.s.match(unitRe)||[])[0].toUpperCase(),opening:vals[0],received:vals[1],issued:vals[2],closing:vals[3]});
-  }
+function showPdfHistory(){const el=$('pdf_history');if(!el)return;el.innerHTML=pdfRecords.map(p=>'<div class="alert good" style="margin:7px 0"><span><b>'+esc(p.type)+'</b> · '+esc(p.name)+'</span><small>'+Number(p.rows||0)+' rows · '+new Date(p.uploadedAt).toLocaleString()+'</small></div>').join('')||'<p class="hint">No Excel reports uploaded yet.</p>';}
+function normHead(v){return String(v??'').toLowerCase().replace(/[^a-z0-9]/g,'');}
+function parseExcelRows(wb,type){
+ const sheetName=wb.SheetNames.find(n=>/unit.?2.?itr/i.test(n))||wb.SheetNames[0],sheet=wb.Sheets[sheetName],matrix=XLSX.utils.sheet_to_json(sheet,{header:1,defval:''});
+ const aliases={code:['item','itemcode','materialcode','code','partno','material'],name:['descr','description','materialdescription','itemdescription','materialname','name'],unit:['unit','uom','baseunit'],opening:['opening','openingqty','openingstock','opnqty','opn'],received:['received','receivedqty','receiptqty','recqty'],issued:['issued','issuedqty','issueqty','issqty'],closing:['closing','closingqty','closingstock','balance','qty','quantity','stockqty'],qty:['qty','quantity','stockqty','closingqty'],rate:['rate','unitrate','costrate','price'],value:['val','value','totalvalue','amount','totalcost'],age:['age','agedays','days'],location:['locatorname','location','store','warehouse','bin']};
+ let hi=-1,cols={};for(let i=0;i<Math.min(matrix.length,30);i++){const h=matrix[i].map(normHead),ci=h.findIndex(x=>aliases.code.includes(x)),di=h.findIndex(x=>aliases.name.includes(x));if(ci>=0&&(di>=0||h.some(x=>['qty','quantity','closingqty','val','value'].includes(x)))){hi=i;Object.keys(aliases).forEach(k=>cols[k]=h.findIndex(x=>aliases[k].includes(x)));break;}}
+ if(hi<0)throw Error('Item Code aur Description/Quantity headers nahi mile. Sheet: '+sheetName);
+ const get=(r,k)=>cols[k]>=0?r[cols[k]]:'',num=v=>{const n=Number(String(v??'').replace(/,/g,''));return Number.isFinite(n)?n:0;},rows=[];
+ for(const r of matrix.slice(hi+1)){const code=String(get(r,'code')??'').trim();if(!code)continue;const name=String(get(r,'name')??'').trim(),unit=String(get(r,'unit')||'NOS').trim(),opening=num(get(r,'opening')),received=num(get(r,'received')),issued=num(get(r,'issued')),qty=num(get(r,'qty')),closing=cols.closing>=0?num(get(r,'closing')):qty;
+  if(type==='store'||type==='inventory')rows.push({code,name,unit,opening:cols.opening>=0?opening:closing,received,issued,closing});
+  else if(type==='slow')rows.push({code,name,unit,opening,issued,closing});
+  else rows.push({code,name,unit,qty:qty||closing,date:'',person:'Excel Import'});
  }
- // Same item code can appear under multiple locators in the source PDF.
- // Combine those stock rows instead of silently keeping only the last one.
- const unique=new Map();
- out.forEach(r=>{
-  const key=r.code+'|'+r.unit,prev=unique.get(key);
-  if(!prev)unique.set(key,{...r});
-  else{
-   prev.opening+=r.opening;prev.received+=r.received;
-   prev.issued+=r.issued;prev.closing+=r.closing;
-   if(r.name.length>prev.name.length)prev.name=r.name;
-  }
- });
- return [...unique.values()];
+ const map=new Map();rows.forEach(r=>{if(!map.has(r.code))map.set(r.code,r);else if(type==='store'||type==='inventory'){const p=map.get(r.code);['opening','received','issued','closing'].forEach(k=>p[k]+=Number(r[k]||0));}});return [...map.values()];
 }
-async function readImport(type){
- const file=$('upload_'+type).files[0],out=$('result_'+type);if(!file)return alert('Pehle '+type+' PDF select karein.');
- out.textContent='1% — PDF file load ho rahi hai...';setProgress(type,1,'Estimated time: calculating from PDF size...');
- try{
-  if(!window.mtrCloud||!window.mtrCloud.ready)throw Error('Firebase connect nahi hua. Page refresh karein.');
-  if(!window.pdfjsLib)throw Error('PDF reader load nahi hua. Internet check karein.');
-  const started=Date.now(),bytes=new Uint8Array(await file.arrayBuffer());setProgress(type,2,'Estimated time: PDF load ho gayi, pages count ho rahe hain...');
-  const pdf=await pdfjsLib.getDocument({data:bytes}).promise;let lines=[],pageItems=[];
-  const estimate=Math.max(12,Math.ceil(pdf.numPages*1.8+bytes.length/350000));
-  for(let n=1;n<=pdf.numPages;n++){const pg=await pdf.getPage(n),tc=await pg.getTextContent();pageItems.push({page:n,items:tc.items});lines.push(...pdfLines(tc.items));const pct=Math.round(3+67*n/pdf.numPages),elapsed=(Date.now()-started)/1000,remaining=Math.max(1,estimate-elapsed);setProgress(type,pct,'Estimated time: '+fmtEta(remaining)+' remaining — reading page '+n+'/'+pdf.numPages);}
-  setProgress(type,72,'Estimated time: '+fmtEta(Math.max(2,estimate*.2))+' — parsing material rows...');
-  const rows=parseInventoryItems(pageItems);setProgress(type,84,'Estimated time: a few seconds — preparing full preview...');
-  if(!rows.length)throw Error('PDF ka text mila, lekin item code/stock columns identify nahi huay. Data import nahi kiya gaya.');
-  window.pendingPdfText=window.pendingPdfText||{};window.pendingPdfText[type]={name:file.name,pages:pdf.numPages,rows};
-  const preview=rows.map(r=>'<tr><td>'+esc(r.code)+'</td><td class="desc-cell" title="Tap to expand" onclick="this.classList.toggle(\'expanded\')">'+esc(r.name)+'</td><td>'+r.unit+'</td><td>'+r.opening+'</td><td>'+r.issued+'</td><td>'+r.closing+'</td></tr>').join('');
-  out.innerHTML='<b>'+rows.length+' records detect huay · '+pdf.numPages+' pages read · '+lines.length+' text lines</b><div class="tablewrap previewtable" style="margin:10px 0"><table><thead><tr><th>Code</th><th>Material</th><th>Unit</th><th>Opening</th><th>Issued</th><th>Closing</th></tr></thead><tbody>'+preview+'</tbody></table></div><p class="hint">Tamam '+rows.length+' detected rows preview mein hain. Description par tap karein to poori description khul jayegi. Import se pehle neeche scroll karke verify karein. Agar purana data hatana hai to pehle upar Delete old data button dabayein. Phir Import dabayein.</p><div class="uploadactions"><button class="btn primary" type="button" id="importpdf_'+type+'">Import data</button></div>';
-  setProgress(type,90,'Scan complete. Preview ready — press Import data to continue to 100%.');$('importpdf_'+type).onclick=()=>importPdfRows(type);
- }catch(err){stopEta(type);out.textContent=err.message;setProgress(type,0,'Estimated time unavailable — please retry.');}
+async function readExcelImport(type){
+ const file=$('upload_'+type)?.files?.[0],out=$('result_'+type);if(!file)return alert('Pehle '+type+' Excel select karein.');
+ try{if(!window.XLSX)throw Error('Excel reader load nahi hua. Page refresh karein.');if(!window.mtrCloud?.ready)throw Error('Firebase connect nahi hua. Page refresh karein.');out.textContent='Reading Excel workbook...';const wb=XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:true}),rows=parseExcelRows(wb,type);if(!rows.length)throw Error('Excel sheet se valid item rows nahi milin.');
+ window.pendingExcel=window.pendingExcel||{};window.pendingExcel[type]={name:file.name,sheet:wb.SheetNames[0],rows};
+ const preview=rows.slice(0,100).map(r=>'<tr><td>'+esc(r.code)+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.unit)+'</td><td>'+Number(r.opening??r.qty??0)+'</td><td>'+Number(r.issued||0)+'</td><td>'+Number(r.closing??0)+'</td></tr>').join('');
+ out.innerHTML='<b>'+rows.length+' rows detected · preview first '+Math.min(100,rows.length)+' · sheet: '+esc(wb.SheetNames[0])+'</b><div class="tablewrap previewtable" style="margin:10px 0"><table><thead><tr><th>Code</th><th>Description</th><th>Unit</th><th>Opening / Qty</th><th>Issued</th><th>Closing</th></tr></thead><tbody>'+preview+'</tbody></table></div><p class="hint">Verify the preview before importing. Existing records update by item code.</p><button class="btn primary" type="button" id="importexcel_'+type+'">Confirm & Import Excel</button>';
+ $('importexcel_'+type).onclick=()=>importExcelRows(type);
+ }catch(err){out.textContent='Excel read failed: '+err.message;}
 }
-async function importPdfRows(type){
- const p=window.pendingPdfText&&window.pendingPdfText[type];if(!p)return;const out=$('result_'+type);
- try{
-  const estimated=Math.max(10,Math.ceil(p.rows.length/35)+8);startEta(type,estimated,90,98);out.textContent='90% — '+p.rows.length+' rows cloud mein save ho rahi hain...';
-  if(type==='store'||type==='inventory'){
-   const field=type==='store'?'opening':'floorOpening';
-   p.rows.forEach(r=>{let i=getItem(r.code);if(!i){i={code:r.code,name:r.name,unit:r.unit,opening:0,floorOpening:0};db.items.push(i);}i.name=r.name||i.name;i.unit=r.unit||i.unit;i[field]=type==='store'?r.closing+issued(i.code):r.closing-issued(i.code);});
-   save();
-  }else{
-   db.pdfImports=db.pdfImports||{};if(!Array.isArray(db.pdfImports[type]))db.pdfImports[type]=[];
-   const map=new Map(db.pdfImports[type].map(r=>[r.code,r]));p.rows.forEach(r=>map.set(r.code,r));db.pdfImports[type]=[...map.values()];
-  }
-  await window.mtrCloud.db.collection('mtrData').doc('main').set({data:db,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
-  localStorage.setItem(KEY,JSON.stringify(db));
-  setProgress(type,98,'Estimated time: almost done — confirming upload history...');out.textContent='98% — Data saved, upload history confirm ho rahi hai...';
-  const meta={type:type.toUpperCase(),name:p.name,pages:p.pages,rows:p.rows.length,uploadedAt:new Date().toISOString(),mode:'import'},id=type+'-'+Date.now();
-  await window.mtrCloud.db.collection('mtrPdfUploads').doc(id).set(meta);pdfRecords.unshift(Object.assign({id},meta));localStorage.setItem(pdfStoreKey,JSON.stringify(pdfRecords));
-  delete window.pendingPdfText[type];stopEta(type);setProgress(type,100,'✓ Upload complete — all rows saved successfully.');out.textContent='✓ '+p.rows.length+' records Firestore mein save ho gaye.';showPdfHistory();render();
- }catch(e){stopEta(type);out.textContent='Import failed: '+e.message;setProgress(type,0,'Upload failed — check connection and retry.');}
+async function importExcelRows(type){
+ const p=window.pendingExcel?.[type];if(!p)return;const out=$('result_'+type);
+ try{out.textContent='Saving '+p.rows.length+' rows...';if(type==='store'||type==='inventory'){const field=type==='store'?'opening':'floorOpening';p.rows.forEach(r=>{let i=getItem(r.code);if(!i){i={code:r.code,name:r.name,unit:r.unit,opening:0,floorOpening:0};db.items.push(i);}i.name=r.name||i.name;i.unit=r.unit||i.unit;i[field]=type==='store'?Number(r.closing||0)+issued(i.code):Number(r.closing||0)-issued(i.code);});save();}
+ else{db.excelImports=db.excelImports||{};db.excelImports[type]=p.rows;}
+ await window.mtrCloud.db.collection('mtrData').doc('main').set({data:db,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+ const meta={type:type.toUpperCase(),name:p.name,rows:p.rows.length,uploadedAt:new Date().toISOString(),mode:'excel'},id='excel-'+type+'-'+Date.now();await window.mtrCloud.db.collection('mtrExcelUploads').doc(id).set(meta);pdfRecords.unshift(Object.assign({id},meta));localStorage.setItem(pdfStoreKey,JSON.stringify(pdfRecords));localStorage.setItem(KEY,JSON.stringify(db));delete window.pendingExcel[type];out.textContent='✓ '+p.rows.length+' Excel rows saved successfully.';showPdfHistory();render();
+ }catch(err){out.textContent='Import failed: '+err.message;}
 }
-async function deleteOldPdf(type){
- const label=type.toUpperCase();
- const warning=(type==='store'||type==='inventory')
-  ? 'WARNING: Is action se tamam material master list (Item Codes, Descriptions, Store/Floor balances) aur un se linked Issue/Received history delete ho jayegi. Kya aap waqai sab purana material data delete karna chahte hain?'
-  : 'Kya '+label+' ka tamam imported data aur upload history permanently delete karna hai?';
- if(!(await window.mtrConfirm(warning)))return;
- try{
-  if(!window.mtrCloud||!window.mtrCloud.ready)throw Error('Firebase cloud connect nahi hai. Page refresh karke dobara try karein.');
-  await window.mtrCloud.authReady;
-  if(type==='store'||type==='inventory'){
-   // Store and Floor share one material master. Clear the complete old material dataset.
-   db.items=[];
-   db.tx=[];
-   db.pdfImports=db.pdfImports||{};
-   db.pdfImports.store=[];
-   db.pdfImports.inventory=[];
-  }else{
-   db.pdfImports=db.pdfImports||{};
-   db.pdfImports[type]=[];
-  }
-  // Persist the cleared dataset to Firestore before reporting success.
-  await window.mtrCloud.db.collection('mtrData').doc('main').set({data:db,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
-  const types=(type==='store'||type==='inventory')?['STORE','INVENTORY']: [label];
-  for(const t of types){
-   const snap=await window.mtrCloud.db.collection('mtrPdfUploads').where('type','==',t).get();
-   for(const d of snap.docs)await d.ref.delete();
-  }
-  pdfRecords=pdfRecords.filter(p=>!types.includes(String(p.type||'').toUpperCase()));
-  localStorage.setItem(KEY,JSON.stringify(db));
-  localStorage.setItem(pdfStoreKey,JSON.stringify(pdfRecords));
-  showPdfHistory();render();
-  $('result_'+type).textContent='✓ Purana '+label+' data Firestore aur website dono se delete ho gaya.';
-  setProgress(type,0,'Old data deleted successfully.');
-  alert('Purana '+label+' data successfully delete ho gaya.');
- }catch(e){
-  $('result_'+type).textContent='Delete failed: '+e.message;
-  alert('Delete error: '+e.message);
- }
+async function deleteOldImport(type){
+ const label=type.toUpperCase();if(!(await window.mtrConfirm('Delete imported '+label+' records? This cannot be undone.')))return;
+ try{if(!window.mtrCloud?.ready)throw Error('Firebase cloud connect nahi hai.');if(type==='store'||type==='inventory'){db.items=[];db.tx=[];db.excelImports=db.excelImports||{};db.excelImports.store=[];db.excelImports.inventory=[];}else{db.excelImports=db.excelImports||{};db.excelImports[type]=[];}
+ await window.mtrCloud.db.collection('mtrData').doc('main').set({data:db,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});const snap=await window.mtrCloud.db.collection('mtrExcelUploads').where('type','==',label).get();for(const d of snap.docs)await d.ref.delete();pdfRecords=pdfRecords.filter(p=>String(p.type).toUpperCase()!==label);localStorage.setItem(KEY,JSON.stringify(db));localStorage.setItem(pdfStoreKey,JSON.stringify(pdfRecords));showPdfHistory();render();$('result_'+type).textContent='✓ Old '+label+' Excel data deleted.';
+ }catch(err){$('result_'+type).textContent='Delete failed: '+err.message;}
 }
-['store','inventory','issue','slow'].forEach(type=>{$('read_'+type).addEventListener('click',()=>readImport(type));});
+['store','inventory','issue','slow'].forEach(type=>{$('read_'+type)?.addEventListener('click',()=>readExcelImport(type));});
 showPdfHistory();
 syncCloudOnStart();
 render();
