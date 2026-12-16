@@ -65,8 +65,8 @@ async function syncCloudOnStart(){
 function showPdfHistory(){const el=$('pdf_history');if(!el)return;el.innerHTML=pdfRecords.map(p=>'<div class="alert good" style="margin:7px 0"><span><b>'+esc(p.type)+'</b> · '+esc(p.name)+'</span><small>'+Number(p.rows||0)+' rows · '+new Date(p.uploadedAt).toLocaleString()+'</small></div>').join('')||'<p class="hint">No Excel reports uploaded yet.</p>';}
 function normHead(v){return String(v??'').toLowerCase().replace(/[^a-z0-9]/g,'');}
 async function loadExcelWorkbook(file){
- const buffer=await file.arrayBuffer(),sample=new TextDecoder().decode(buffer.slice(0,512)).replace(/^\\uFEFF/,'').trimStart();
- if(/^<(?:!doctype\\s+html|html)/i.test(sample)){
+ const buffer=await file.arrayBuffer(),sample=new TextDecoder().decode(buffer.slice(0,512)).replace(/^\uFEFF/,'').trimStart();
+ if(/^<(?:!doctype\s+html|html)/i.test(sample)){
   const html=new TextDecoder().decode(buffer),doc=new DOMParser().parseFromString(html,'text/html'),tables=[...doc.querySelectorAll('table')];let headerTable=-1,headerIndex=-1,header=[];
   for(let ti=0;ti<tables.length&&headerTable<0;ti++){const trs=[...tables[ti].querySelectorAll('tr')];for(let ri=0;ri<trs.length;ri++){const cells=[...trs[ri].querySelectorAll('th,td')].map(x=>x.textContent.trim()),h=cells.map(normHead);if(h.some(x=>['itemcode','materialcode'].includes(x))&&h.some(x=>['itemdescription','description','descr'].includes(x))){headerTable=ti;headerIndex=ri;header=cells;break;}}}
   if(headerTable<0)throw Error('Oracle report mein Item Code aur Item Description ke headers nahi mile.');
