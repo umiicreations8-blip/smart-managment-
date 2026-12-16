@@ -871,3 +871,10 @@ tbody tr:hover{background:rgba(224,234,255,.56)!important}
 #itrRows td{vertical-align:top}
 #itrRows td:nth-child(2){min-width:260px;white-space:normal}
 @media(max-width:760px){.itr-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}}
+
+
+/* Reliable tap target for the floating page navigator */
+.page-stepper .stepper-center{appearance:none!important;-webkit-appearance:none!important;border:0!important;background:transparent!important;color:inherit!important;text-align:left!important;padding:8px 10px!important;margin:0!important;min-height:42px!important;z-index:4!important;pointer-events:auto!important;touch-action:manipulation!important;cursor:pointer!important;}
+.page-stepper .stepper-pages{position:relative!important;z-index:5!important;pointer-events:auto!important;}
+.page-stepper .stepper-pages button{pointer-events:auto!important;touch-action:manipulation!important;}
+.stepper-water-ripple{z-index:1!important;}
