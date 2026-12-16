@@ -16,8 +16,6 @@
     try{firebase.initializeApp(firebaseConfig);window.mtrCloud={db:firebase.firestore(),auth:firebase.auth(),ready:false};window.mtrCloud.authReady=window.mtrCloud.auth.signInAnonymously().then(()=>{window.mtrCloud.ready=true;}).catch(e=>{window.mtrCloud.error=e.message;throw e;});}catch(e){window.mtrCloud={ready:false,error:e.message};}
   </script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <script>if(window.pdfjsLib){pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';}</script>
 </head>
 <body>
   <div id="root"></div>
