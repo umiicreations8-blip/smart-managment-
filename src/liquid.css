@@ -130,3 +130,60 @@ tbody tr:hover{background:rgba(226,235,255,.62)}
 @media(max-width:600px){.page-stepper{bottom:calc(8px + env(safe-area-inset-bottom));padding:8px 10px;gap:9px;min-width:calc(100vw - 22px);border-radius:17px}.stepper-arrow{width:33px;height:33px;flex-basis:33px}.main{padding-bottom:105px}.cursor-light{display:none}}
 @media(prefers-reduced-motion:reduce){.ambient-scene::before,.ambient-scene::after,.ambient-blob,.ambient-grid,.brandmark,.brandmark::after,.side::before,.side::after,.stat::before,.barfill,.barfill::after,.cloudprogress>i,.page.active,.page.active>* ,tbody tr:nth-child(-n+12),.topbar{animation:none!important;transition:none!important}.cursor-light{display:none}.magnetic-item{translate:none!important}}
 @media print{.ambient-scene,.cursor-light,.page-stepper{display:none!important}}
+
+/* WHITE LIQUID-GLASS SIDEBAR THEME */
+.side{
+  color:#1d2b45!important;
+  background:
+    radial-gradient(ellipse at 12% 8%,rgba(148,169,255,.22),transparent 42%),
+    radial-gradient(ellipse at 92% 88%,rgba(112,222,211,.20),transparent 42%),
+    linear-gradient(150deg,rgba(255,255,255,.82),rgba(245,249,255,.66) 52%,rgba(239,250,249,.72))!important;
+  border-right:1px solid rgba(255,255,255,.92)!important;
+  box-shadow:14px 0 52px rgba(50,75,132,.10),inset -1px 0 rgba(255,255,255,.68)!important;
+  backdrop-filter:blur(34px) saturate(1.5)!important;
+  -webkit-backdrop-filter:blur(34px) saturate(1.5)!important;
+}
+.side::before{
+  background:radial-gradient(ellipse,rgba(119,145,255,.25),transparent 70%)!important;
+  opacity:.9;
+}
+.side::after{
+  background:radial-gradient(ellipse,rgba(82,207,197,.22),transparent 70%)!important;
+  opacity:.9;
+}
+.side .brand b{color:#1e2d49!important;text-shadow:0 1px 0 rgba(255,255,255,.9)}
+.side .brand small{color:#73819c!important}
+.side .brandmark{color:#fff!important;box-shadow:0 10px 30px rgba(82,109,255,.28),0 0 0 1px rgba(255,255,255,.9)!important}
+.side .navlabel{color:#8996af!important;text-shadow:none}
+.side .nav button{
+  color:#53617a!important;
+  text-shadow:none!important;
+  border-color:transparent;
+}
+.side .nav button span{color:#71809a!important;text-shadow:none!important}
+.side .nav button::before{background:linear-gradient(#637cff,#42c8bd)!important;box-shadow:0 0 13px rgba(91,126,255,.35)!important}
+.side .nav button::after{background:linear-gradient(100deg,rgba(94,120,255,.15),rgba(65,201,193,.12))!important}
+.side .nav button:hover{
+  color:#293b60!important;
+  background:rgba(255,255,255,.50)!important;
+  border-color:rgba(255,255,255,.9)!important;
+  box-shadow:0 8px 22px rgba(65,88,145,.09),inset 0 1px rgba(255,255,255,.95)!important;
+}
+.side .nav button:hover span{color:#536dff!important}
+.side .nav button.active{
+  color:#314578!important;
+  background:linear-gradient(105deg,rgba(116,139,255,.18),rgba(91,208,198,.13))!important;
+  border-color:rgba(255,255,255,.94)!important;
+  box-shadow:0 8px 22px rgba(65,88,145,.10),inset 0 1px rgba(255,255,255,.95)!important;
+}
+.side .nav button.active span{color:#536dff!important}
+.side .sidefoot{color:#8290a8!important;border-top-color:rgba(117,137,178,.16)!important}
+@media(max-width:900px){
+  .side,.side.open{
+    background:
+      radial-gradient(ellipse at 12% 8%,rgba(148,169,255,.23),transparent 42%),
+      radial-gradient(ellipse at 92% 88%,rgba(112,222,211,.21),transparent 42%),
+      linear-gradient(150deg,rgba(255,255,255,.92),rgba(245,249,255,.88) 52%,rgba(239,250,249,.90))!important;
+    box-shadow:18px 0 60px rgba(35,57,111,.18)!important;
+  }
+}
