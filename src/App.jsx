@@ -187,7 +187,7 @@ export default function App() {
         const rows=db.excelImports?.slow||[];
         if(!rows.length){window.alert('No Slow Moving report data to export.');return;}
         const header=['Item Code','Legacy Code','Item Description','UOM','Stock','Rate (PKR)','Value (PKR)','Days','Days (Rec.)','Last Received','Last Issued','Location'];
-        const csv=[header,...rows.map(r=>[r.code,r.legacyCode,r.name,r.unit,r.stock,r.rate,r.value,r.days,r.daysRec,r.lastReceived,r.lastIssued,r.location])].map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
+        const csv=[header,...rows.map(r=>[r.code,r.legacyCode,r.name,r.unit,r.stock,r.rate,r.value,r.days,r.daysRec,r.lastReceived,r.lastIssued,r.location])].map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\\r\\n');
         const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
         const a=document.createElement('a');a.href=url;a.download='PEL-Slow-Moving-Inventory-Status.csv';a.click();URL.revokeObjectURL(url);
       });
