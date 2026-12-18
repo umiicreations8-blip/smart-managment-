@@ -1311,3 +1311,42 @@ body {
 @media(prefers-reduced-motion:reduce) {
   .ambient-scene::before,.ambient-scene::after {animation:none!important}
 }
+
+
+/* FIX: remove the large blank area above the workspace */
+html,body,#root{
+  margin:0!important;
+  padding:0!important;
+  min-height:100%!important;
+}
+body{display:block!important}
+#root{display:block!important;height:auto!important}
+.react-app-host{
+  display:block!important;
+  position:relative!important;
+  width:100%!important;
+  min-height:0!important;
+  height:auto!important;
+  margin:0!important;
+  padding:0!important;
+}
+.react-app-host>.shell{
+  display:block!important;
+  position:relative!important;
+  width:100%!important;
+  min-height:0!important;
+  height:auto!important;
+  margin:0!important;
+  padding:0!important;
+}
+.react-app-host>.shell>.main{
+  display:block!important;
+  position:relative!important;
+  top:0!important;
+  align-self:start!important;
+  min-height:0!important;
+  height:auto!important;
+  margin:0 auto!important;
+  padding-top:8px!important;
+}
+.react-app-host .topbar{margin-top:0!important}
