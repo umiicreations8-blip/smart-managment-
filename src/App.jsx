@@ -173,12 +173,14 @@ export default function App() {
       function renderSlowMoving(){
         const rows=Array.isArray(db.excelImports?.slow)?db.excelImports.slow:(db.pdfImports&&Array.isArray(db.pdfImports.slow)?db.pdfImports.slow:[]);
         const query=(document.getElementById('slowSearch')?.value||'').toLowerCase();
-        const filtered=rows.filter(r=>[r.code,r.name,r.unit].join(' ').toLowerCase().includes(query));
+        const filtered=rows.filter(r=>[r.code,r.legacyCode,r.name,r.unit,r.location,r.days,r.daysRec].join(' ').toLowerCase().includes(query));
+        const money=n=>Number(n||0).toLocaleString('en-PK',{maximumFractionDigits:2});
         const body=document.getElementById('slowRows');
-        if(body) body.innerHTML=filtered.map(r=>'<tr><td class="code">'+esc(r.code)+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.unit)+'</td><td>'+Number(r.opening||0)+'</td><td>'+Number(r.issued||0)+'</td><td>'+Number(r.closing||0)+'</td><td>'+Number(r.rate||0).toLocaleString('en-PK',{maximumFractionDigits:2})+'</td><td>'+Number(r.value||0).toLocaleString('en-PK',{maximumFractionDigits:2})+'</td></tr>').join('')||empty(8,rows.length?'No matching slow-moving materials':'No Slow Moving Excel imported yet. Upload it from Excel Upload Center.');
+        if(body) body.innerHTML=filtered.map(r=>'<tr><td class="code">'+esc(r.code)+'</td><td>'+esc(r.legacyCode||'—')+'</td><td class="slow-description">'+esc(r.name)+'</td><td>'+esc(r.unit)+'</td><td class="num">'+money(r.stock)+'</td><td class="num slow-rate">'+money(r.rate)+'</td><td class="num">'+money(r.value)+'</td><td class="num">'+money(r.days)+'</td><td class="num">'+money(r.daysRec)+'</td><td>'+esc(r.lastReceived||'—')+'</td><td>'+esc(r.lastIssued||'—')+'</td><td>'+esc(r.location||'—')+'</td></tr>').join('')||empty(12,rows.length?'No matching slow-moving materials':'No Slow Moving report imported yet. Upload the Oracle Slow Moving Inventory Status report.');
         const count=document.getElementById('slowCount'); if(count)count.textContent=rows.length.toLocaleString();
         const shown=document.getElementById('slowShown'); if(shown)shown.textContent=filtered.length.toLocaleString();
-        const qty=document.getElementById('slowQty'); if(qty)qty.textContent=rows.reduce((sum,r)=>sum+Number(r.closing||0),0).toLocaleString();
+        const qty=document.getElementById('slowQty'); if(qty)qty.textContent=money(rows.reduce((sum,r)=>sum+Number(r.stock||0),0));
+        const value=document.getElementById('slowValue'); if(value)value.textContent='PKR '+money(rows.reduce((sum,r)=>sum+Number(r.value||0),0));
       }
       document.getElementById('slowSearch')?.addEventListener('input',renderSlowMoving);
       const originalGo=window.go;
