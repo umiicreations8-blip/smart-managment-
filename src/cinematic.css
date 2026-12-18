@@ -1227,3 +1227,87 @@ tbody tr:hover{background:rgba(255,255,255,.26)!important}
 hr,.divider{border-color:rgba(255,255,255,.58)!important}
 @media(max-width:900px){.side{background:rgba(255,246,250,.78)!important}}
 @media(prefers-reduced-motion:reduce){body::before{animation:none!important}}
+
+
+/* FIX: visible blush-pink flower wallpaper with gentle floating-air motion */
+html, body, #root {
+  min-height:100%!important;
+  background:transparent!important;
+  background-color:#f8dce8!important;
+  color:#392a33!important;
+}
+body {
+  position:relative!important;
+  isolation:isolate!important;
+  background:
+    radial-gradient(ellipse at 12% 16%,rgba(255,255,255,.96),transparent 34%),
+    radial-gradient(ellipse at 88% 18%,rgba(255,177,205,.72),transparent 36%),
+    radial-gradient(ellipse at 74% 88%,rgba(222,190,245,.62),transparent 38%),
+    linear-gradient(135deg,#fceaf0 0%,#f4d4e2 46%,#fbe8ef 74%,#eadcf5 100%)!important;
+  background-attachment:fixed!important;
+}
+#root,.ambient-scene,.shell,.main {
+  background:transparent!important;
+  background-color:transparent!important;
+}
+.ambient-scene {
+  position:relative!important;
+  isolation:isolate!important;
+  min-height:100vh!important;
+}
+.ambient-scene::before,.ambient-scene::after {
+  display:block!important;
+  content:""!important;
+  position:fixed!important;
+  inset:-12%!important;
+  z-index:0!important;
+  pointer-events:none!important;
+}
+.ambient-scene::before {
+  opacity:.92!important;
+  background:
+    radial-gradient(ellipse at 18% 24%,rgba(255,255,255,.62),transparent 28%),
+    radial-gradient(ellipse at 78% 68%,rgba(238,144,181,.28),transparent 34%),
+    radial-gradient(ellipse at 52% 92%,rgba(195,166,235,.25),transparent 30%)!important;
+  filter:blur(18px)!important;
+  animation:blushAirFlow 24s ease-in-out infinite alternate!important;
+}
+.ambient-scene::after {
+  opacity:.78!important;
+  background:
+    radial-gradient(ellipse 25px 58px at 12% 15%,rgba(255,255,255,.72) 0 48%,transparent 53%),
+    radial-gradient(ellipse 25px 58px at 16% 15%,rgba(239,145,181,.48) 0 48%,transparent 53%),
+    radial-gradient(ellipse 25px 58px at 14% 11%,rgba(255,255,255,.70) 0 48%,transparent 53%),
+    radial-gradient(ellipse 25px 58px at 14% 19%,rgba(237,153,189,.48) 0 48%,transparent 53%),
+    radial-gradient(circle 17px at 14% 15%,rgba(255,222,155,.92) 0 45%,transparent 52%),
+    radial-gradient(ellipse 20px 48px at 82% 72%,rgba(255,255,255,.64) 0 48%,transparent 54%),
+    radial-gradient(ellipse 20px 48px at 86% 72%,rgba(230,139,179,.48) 0 48%,transparent 54%),
+    radial-gradient(ellipse 20px 48px at 84% 68%,rgba(255,255,255,.68) 0 48%,transparent 54%),
+    radial-gradient(ellipse 20px 48px at 84% 76%,rgba(232,148,183,.48) 0 48%,transparent 54%),
+    radial-gradient(circle 14px at 84% 72%,rgba(255,224,158,.94) 0 45%,transparent 53%),
+    radial-gradient(ellipse 15px 36px at 48% 42%,rgba(255,255,255,.55) 0 48%,transparent 54%),
+    radial-gradient(ellipse 15px 36px at 51% 42%,rgba(229,145,182,.4) 0 48%,transparent 54%),
+    radial-gradient(ellipse 15px 36px at 49.5% 39%,rgba(255,255,255,.58) 0 48%,transparent 54%),
+    radial-gradient(ellipse 15px 36px at 49.5% 45%,rgba(235,154,190,.4) 0 48%,transparent 54%),
+    radial-gradient(circle 10px at 49.5% 42%,rgba(255,224,160,.9) 0 45%,transparent 53%)!important;
+  background-repeat:no-repeat!important;
+  filter:drop-shadow(0 12px 18px rgba(180,100,139,.12))!important;
+  animation:flowerAirFloat 32s ease-in-out infinite alternate!important;
+}
+@keyframes blushAirFlow {
+  0%{transform:translate3d(-1.5%,-1%,0) scale(1);background-position:0% 30%}
+  100%{transform:translate3d(1.5%,1%,0) scale(1.06);background-position:100% 70%}
+}
+@keyframes flowerAirFloat {
+  0%{transform:translate3d(-.6%,0,0) rotate(-.4deg)}
+  100%{transform:translate3d(.8%,-1.2%,0) rotate(.5deg)}
+}
+.ambient-blob,.ambient-grid,.cursor-light {
+  opacity:.18!important;
+  pointer-events:none!important;
+}
+.shell,.main,.page-stepper {position:relative;z-index:2!important}
+.side {background:rgba(255,246,250,.34)!important}
+@media(prefers-reduced-motion:reduce) {
+  .ambient-scene::before,.ambient-scene::after {animation:none!important}
+}
