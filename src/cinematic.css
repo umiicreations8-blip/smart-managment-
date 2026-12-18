@@ -1129,3 +1129,101 @@ body::before{
 .scroll-reveal.scroll-revealed{opacity:1;transform:translateY(0)}
 @media(prefers-reduced-motion:reduce){body::before{animation:none!important}.scroll-reveal{opacity:1;transform:none;transition:none}}
 @media(max-width:600px){.trend-svg{height:160px}.trend-summary{gap:14px}}
+
+
+/* PINK GLASS THEME — soft blush atmosphere, transparent liquid surfaces */
+:root{
+ --pink-ink:#392a33;--pink-muted:#806c77;--pink-line:rgba(255,255,255,.66);
+ --pink-accent:#df82a4;--pink-accent-deep:#c85f88;
+}
+html,body{background:#f6dfe8!important;color:var(--pink-ink)!important}
+body{
+ background:
+  radial-gradient(ellipse at 14% 18%,rgba(255,255,255,.86),transparent 34%),
+  radial-gradient(ellipse at 84% 24%,rgba(255,190,214,.78),transparent 38%),
+  radial-gradient(ellipse at 70% 88%,rgba(219,194,255,.62),transparent 34%),
+  linear-gradient(125deg,#f8e7ed 0%,#f2d8e5 42%,#fbe9ed 72%,#eadcf7 100%)!important;
+ background-attachment:fixed!important;
+}
+body::before{
+ content:"";position:fixed;inset:-22%;z-index:0;pointer-events:none;
+ background:
+  radial-gradient(ellipse at 20% 35%,rgba(255,255,255,.58),transparent 30%),
+  radial-gradient(ellipse at 76% 58%,rgba(244,154,190,.34),transparent 35%),
+  radial-gradient(ellipse at 48% 82%,rgba(194,167,235,.24),transparent 32%);
+ filter:blur(18px);background-size:150% 150%;
+ animation:pinkGlassDrift 28s ease-in-out infinite alternate;
+}
+@keyframes pinkGlassDrift{
+ 0%{transform:translate3d(-2%,-1%,0) scale(1);background-position:0% 30%}
+ 100%{transform:translate3d(2%,1.5%,0) scale(1.06);background-position:100% 70%}
+}
+.shell,.main{position:relative;z-index:1;background:transparent!important;color:var(--pink-ink)!important}
+.side{
+ background:rgba(255,246,250,.24)!important;
+ border-right:1px solid rgba(255,255,255,.58)!important;
+ backdrop-filter:blur(24px) saturate(145%)!important;
+ -webkit-backdrop-filter:blur(24px) saturate(145%)!important;
+}
+.brand b,.topbar h1,.welcome h2,.panelhead h3,.sectiontitle,.stat strong,
+.stepper-center strong,.liquid-modal h2{color:#392a33!important}
+.brand small,.sidefoot,.navlabel,.eyebrow,.stepper-label,.modal-kicker,
+.stathead,.panelhead small,.stat small,.hint,.sub,.welcome p{color:#806c77!important}
+.brandmark,.avatar{background:linear-gradient(135deg,#e9a2bb,#d77fa5)!important;color:#fff!important}
+.nav button{color:#725d68!important}
+.nav button.active{
+ background:rgba(255,255,255,.42)!important;border:1px solid rgba(255,255,255,.72)!important;
+ color:#9c4e70!important;backdrop-filter:blur(14px)!important
+}
+.nav button:hover{background:rgba(255,255,255,.36)!important;color:#9c4e70!important}
+.datepill,.userpill,.page-stepper{
+ background:rgba(255,248,251,.36)!important;color:#503b47!important;
+ border:1px solid rgba(255,255,255,.72)!important;
+ backdrop-filter:blur(22px) saturate(150%)!important;
+ -webkit-backdrop-filter:blur(22px) saturate(150%)!important;
+ box-shadow:0 8px 30px rgba(160,104,130,.07)!important
+}
+.stat,.panel,.tablewrap{
+ background:rgba(255,255,255,.17)!important;
+ border:1px solid rgba(255,255,255,.72)!important;
+ border-radius:19.2px!important;
+ backdrop-filter:blur(22px) saturate(155%)!important;
+ -webkit-backdrop-filter:blur(22px) saturate(155%)!important;
+ box-shadow:0 8px 32px rgba(151,91,119,.075)!important;
+ color:#392a33!important;
+}
+.stat:hover,.panel:hover{background:rgba(255,255,255,.24)!important;border-color:rgba(255,255,255,.9)!important;transform:translateY(-2px)!important;box-shadow:0 12px 36px rgba(151,91,119,.10)!important}
+.btn{background:rgba(255,255,255,.24)!important;color:#593e4c!important;border:1px solid rgba(255,255,255,.78)!important;box-shadow:none!important;backdrop-filter:blur(12px)!important}
+.btn.primary{background:linear-gradient(135deg,#e9a0ba,#d77fa5)!important;color:#fff!important;border:1px solid rgba(255,255,255,.55)!important}
+.btn.soft{background:rgba(255,255,255,.34)!important;color:#684858!important;border:1px solid rgba(255,255,255,.72)!important}
+.btn.danger,.btn.dangerbtn{background:rgba(255,255,255,.24)!important;color:#a44d6c!important;border-color:rgba(255,255,255,.7)!important}
+.search input,.field input,.field select,.field textarea,input,select,textarea{
+ background:rgba(255,255,255,.30)!important;color:#493541!important;
+ border:1px solid rgba(255,255,255,.78)!important;backdrop-filter:blur(12px)!important
+}
+input::placeholder,textarea::placeholder,.search input::placeholder,.field input::placeholder{color:#9c8490!important}
+th{background:rgba(255,255,255,.28)!important;color:#684858!important;border-bottom:1px solid rgba(255,255,255,.75)!important}
+td{color:#57434e!important;border-bottom:1px solid rgba(255,255,255,.48)!important}
+tbody tr:hover{background:rgba(255,255,255,.26)!important}
+.pill,.alert,.alert.good,.cloudprogress,.liquid-toast,.liquid-modal{
+ background:rgba(255,255,255,.25)!important;color:#684858!important;
+ border:1px solid rgba(255,255,255,.68)!important;
+ backdrop-filter:blur(16px)!important;-webkit-backdrop-filter:blur(16px)!important;
+ box-shadow:none!important
+}
+.pill.issue,.pill.received,.alert b,.alert.good b,.code,.low,.stockgood{color:#b85f83!important}
+.bartrack,.modern-bar-track,.stepper-track{background:rgba(255,255,255,.42)!important}
+.barfill,.modern-bar-track i,.stepper-track i{background:linear-gradient(90deg,#e9a0ba,#c983d5)!important;box-shadow:none!important}
+.modern-bars-total strong,.modern-bar-meta b,.trend-summary b{color:#493541!important}
+.modern-bars-total span,.modern-bar-meta,.trend-summary{color:#806c77!important}
+.stepper-arrow,.stepper-pages button{background:rgba(255,255,255,.3)!important;color:#684858!important;border:1px solid rgba(255,255,255,.68)!important}
+.stepper-pages button.active,.stepper-pages button:hover{color:#b85f83!important}
+.trend-gridline{stroke:rgba(94,61,78,.15)!important}
+.trend-axis{fill:#806c77!important}
+.issue-line{stroke:#d77fa5!important;filter:drop-shadow(0 0 4px rgba(215,127,165,.25))!important}
+.received-line{stroke:#a88acb!important}
+.issue-dot{background:#d77fa5!important}.received-dot{background:#a88acb!important}
+.trend-dot{box-shadow:0 0 0 2px rgba(255,255,255,.6)}
+hr,.divider{border-color:rgba(255,255,255,.58)!important}
+@media(max-width:900px){.side{background:rgba(255,246,250,.78)!important}}
+@media(prefers-reduced-motion:reduce){body::before{animation:none!important}}
