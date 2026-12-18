@@ -1453,3 +1453,27 @@ html,body{
   color:#8d345d!important;
   border-color:rgba(141,52,93,.82)!important;
 }
+
+
+/* Very subtle blur on wallpaper only; keep dashboard and text crisp */
+html,body{
+  background-image:none!important;
+  background-color:#aaa3bd!important;
+}
+body{
+  position:relative!important;
+  isolation:isolate!important;
+}
+body::after{
+  content:""!important;
+  position:fixed!important;
+  inset:-2px!important;
+  z-index:-1!important;
+  pointer-events:none!important;
+  background-image:url("https://images.pexels.com/photos/31515738/pexels-photo-31515738.jpeg?auto=compress&cs=tinysrgb&w=1920")!important;
+  background-position:center center!important;
+  background-size:cover!important;
+  background-repeat:no-repeat!important;
+  filter:blur(1.2px)!important;
+  transform:scale(1.005)!important;
+}
