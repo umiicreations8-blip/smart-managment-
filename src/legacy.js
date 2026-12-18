@@ -44,6 +44,20 @@ barChart('valueChart',[{label:'Store Value',value:storeValue},{label:'Floor / WI
 barChart('quantityChart',[{label:'Store Quantity',value:storeTotal},{label:'Floor / WIP Quantity',value:floorTotal}],'Total Inventory Qty',v=>fmtMoney(v));
 barChart('detectedChart',detected.map(x=>({label:x[0],value:x[1]})),'Detected Rows',v=>Number(v).toLocaleString());
 barChart('healthChart',[{label:'Store Alerts',value:storeAlerts},{label:'Floor Alerts',value:floorAlerts},{label:'Healthy Records',value:healthy}],'Stock Health',v=>Number(v).toLocaleString());
+const trendEl=$('trendChart');
+if(trendEl){
+ const days=Array.from({length:7},(_,n)=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(6-n));return d;});
+ const labels=days.map(d=>d.toLocaleDateString('en',{day:'2-digit',month:'short'}));
+ const totals=days.map(d=>({issue:0,received:0}));
+ db.tx.forEach(t=>{const d=new Date(String(t.date||'')+'T00:00:00');if(Number.isNaN(d.getTime()))return;const ix=days.findIndex(x=>x.toDateString()===d.toDateString());if(ix>=0&&totals[ix][t.type.toLowerCase()]!==undefined)totals[ix][t.type.toLowerCase()]+=Number(t.qty)||0;});
+ const max=Math.max(1,...totals.flatMap(x=>[x.issue,x.received]));
+ const pts=key=>totals.map((x,i)=>({x:42+i*116,y:146-(x[key]/max)*112}));
+ const path=arr=>arr.map((p,i)=>(i?'L':'M')+p.x.toFixed(1)+' '+p.y.toFixed(1)).join(' ');
+ const dots=(arr,color)=>arr.map(p=>'<circle cx="'+p.x+'" cy="'+p.y+'" r="3.5" fill="'+color+'" stroke="#090909" stroke-width="2"/>').join('');
+ const issuePts=pts('issue'),receivedPts=pts('received');
+ trendEl.innerHTML='<div class="trend-summary"><div><span class="trend-dot issue-dot"></span>Issued <b>'+fmtMoney(totals.reduce((s,x)=>s+x.issue,0))+'</b></div><div><span class="trend-dot received-dot"></span>Received <b>'+fmtMoney(totals.reduce((s,x)=>s+x.received,0))+'</b></div></div><svg class="trend-svg" viewBox="0 0 740 190" role="img" aria-label="Daily issued and received quantities for the last seven days" preserveAspectRatio="none"><defs><linearGradient id="trendIssueFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#af50ff" stop-opacity=".25"/><stop offset="1" stop-color="#af50ff" stop-opacity="0"/></linearGradient></defs>'+[34,90,146].map(y=>'<line x1="36" y1="'+y+'" x2="720" y2="'+y+'" class="trend-gridline"/>').join('')+'<path d="'+path(issuePts)+' L '+issuePts[6].x+' 146 L '+issuePts[0].x+' 146 Z" fill="url(#trendIssueFill)"/><path d="'+path(issuePts)+'" class="trend-line issue-line"/><path d="'+path(receivedPts)+'" class="trend-line received-line"/>'+dots(issuePts,'#af50ff')+dots(receivedPts,'#e1bdff')+labels.map((l,i)=>'<text x="'+(42+i*116)+'" y="174" text-anchor="middle" class="trend-axis">'+l+'</text>').join('')+'</svg>'+(db.tx.length?'':'<p class="trend-empty">No transactions recorded in the last 7 days yet.</p>');
+}
+
 const dashAlerts=$('dashAlerts');if(dashAlerts)dashAlerts.innerHTML=alerts.slice(0,6).map(x=>'<div class="alert"><span><b>'+x.area+'</b> · '+esc(x.i.name)+' ('+esc(x.i.code)+')</span><strong>'+x.qty+' '+x.i.unit+'</strong></div>').join('')||'<div class="alert good"><span><b>All clear</b> · No low-stock alerts</span><strong>✓</strong></div>';
 const recentTable=$('recentTable');if(recentTable)recentTable.innerHTML='<div class="tablewrap"><table><thead><tr><th>Date</th><th>Type</th><th>Material</th><th>Qty</th><th>Person</th></tr></thead><tbody>'+db.tx.slice(0,6).map(t=>'<tr><td>'+esc(t.date)+'</td><td><span class="pill '+t.type.toLowerCase()+'">'+t.type+'</span></td><td>'+esc(t.name)+'</td><td>'+t.qty+' '+t.unit+'</td><td>'+esc(t.person)+'</td></tr>').join('')+(db.tx.length?'':empty(5,'No activity yet'))+'</tbody></table></div>';
  renderAll();
@@ -155,6 +169,15 @@ async function deleteOldImport(type){
 }
 window.readExcelImport=readExcelImport;window.importExcelRows=importExcelRows;window.deleteOldImport=deleteOldImport;
 ['store','inventory','issue','slow','all'].forEach(type=>{const btn=$('read_'+type);if(btn){btn.onclick=(ev)=>{ev.preventDefault();readExcelImport(type);};}});
+
+function setupScrollReveal(){
+ const targets=document.querySelectorAll('.page.active .stat,.page.active .panel,.page.active .welcome,.page.active .tablewrap,.page.active .toolbar');
+ if(!('IntersectionObserver' in window)){targets.forEach(el=>el.classList.add('scroll-revealed'));return;}
+ if(!window.mtrRevealObserver)window.mtrRevealObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('scroll-revealed');window.mtrRevealObserver.unobserve(entry.target);}}),{threshold:.08,rootMargin:'0px 0px -24px 0px'});
+ targets.forEach(el=>{if(!el.dataset.revealBound){el.dataset.revealBound='1';el.classList.add('scroll-reveal');window.mtrRevealObserver.observe(el);}});
+}
+window.addEventListener('mtr:pagechange',()=>requestAnimationFrame(setupScrollReveal));
+setupScrollReveal();
 showPdfHistory();
 syncCloudOnStart();
 render();
