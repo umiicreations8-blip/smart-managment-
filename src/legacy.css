@@ -54,3 +54,7 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{display:grid;grid-
 .dashboard-kpis .stat:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(35,55,95,.1)}
 @media(max-width:760px){.dashboard-charts{grid-template-columns:1fr}.modern-donut-wrap{justify-content:flex-start;gap:18px}.modern-donut{flex-basis:138px;width:138px;height:138px}}
 @media(max-width:420px){.modern-donut-wrap{flex-direction:column}.modern-legend{width:100%}}
+
+/* Strong page masthead branding */
+.topbar{min-height:104px;align-items:center;padding:18px 22px;margin:0 0 28px;border-radius:22px;background:linear-gradient(110deg,rgba(255,255,255,.48),rgba(255,235,244,.28));border:1px solid rgba(255,255,255,.58);backdrop-filter:blur(16px)}.topbar .eyebrow{font-size:12px;letter-spacing:3px;font-weight:900;color:#a64f78}.topbar h1{font-size:clamp(30px,4.2vw,46px);font-weight:950;letter-spacing:-1.8px;line-height:1.08;color:#713653;text-shadow:0 2px 16px rgba(199,104,151,.12)}
+@media(max-width:640px){.topbar{min-height:88px;padding:14px 15px}.topbar h1{font-size:clamp(25px,7vw,34px)}.topbar .eyebrow{font-size:10px;letter-spacing:2px}}
