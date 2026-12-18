@@ -1096,3 +1096,36 @@ hr,.divider{border-color:rgba(247,249,250,.12)!important}
  .page-stepper{bottom:9px!important}
  .datepill{display:none!important}
 }
+
+
+/* Live wallpaper — restrained animated violet atmosphere */
+body::before{
+ content:"";position:fixed;inset:-24%;z-index:0;pointer-events:none;
+ background:
+ radial-gradient(ellipse at 18% 22%,rgba(175,80,255,.16),transparent 34%),
+ radial-gradient(ellipse at 82% 72%,rgba(102,70,180,.12),transparent 36%),
+ radial-gradient(ellipse at 55% 8%,rgba(225,189,255,.055),transparent 28%),
+ linear-gradient(125deg,#090909 8%,#100c16 48%,#090909 88%);
+ background-size:150% 150%;animation:mtrWallpaperDrift 24s ease-in-out infinite alternate;
+}
+@keyframes mtrWallpaperDrift{0%{transform:translate3d(-1.5%,0,0) scale(1);background-position:0% 30%}100%{transform:translate3d(1.5%,1%,0) scale(1.04);background-position:100% 70%}}
+.shell{position:relative;z-index:1;background:transparent!important}
+.main{position:relative;z-index:1}
+.trend-panel{margin-top:18px;min-height:260px}
+.trend-chart{padding:10px 2px 0}
+.trend-summary{display:flex;gap:24px;flex-wrap:wrap;margin:4px 0 8px;color:#a0a0a0;font:11px 'JetBrains Mono',monospace}
+.trend-summary>div{display:flex;align-items:center;gap:8px}
+.trend-summary b{color:#f7f9fa;font-size:12px}
+.trend-dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.issue-dot{background:#af50ff}.received-dot{background:#e1bdff}
+.trend-svg{width:100%;height:190px;overflow:visible;display:block}
+.trend-gridline{stroke:rgba(247,249,250,.10);stroke-width:1;stroke-dasharray:3 6}
+.trend-line{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.issue-line{stroke:#af50ff;filter:drop-shadow(0 0 5px rgba(175,80,255,.32))}
+.received-line{stroke:#e1bdff;stroke-dasharray:7 5}
+.trend-axis{fill:#828384;font:10px 'JetBrains Mono',monospace}
+.trend-empty{color:#828384;font-size:12px;margin:0 0 12px}
+.scroll-reveal{opacity:0;transform:translateY(18px);transition:opacity .65s ease,transform .65s cubic-bezier(.2,.75,.25,1)}
+.scroll-reveal.scroll-revealed{opacity:1;transform:translateY(0)}
+@media(prefers-reduced-motion:reduce){body::before{animation:none!important}.scroll-reveal{opacity:1;transform:none;transition:none}}
+@media(max-width:600px){.trend-svg{height:160px}.trend-summary{gap:14px}}
