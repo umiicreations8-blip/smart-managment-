@@ -1408,3 +1408,48 @@ html,body{
   background-repeat:no-repeat!important;
   background-attachment:fixed!important;
 }
+
+
+/* Pink wallpaper: readable navigator text, outlined transparent bar and rounded controls */
+.page-stepper{
+  background:transparent!important;
+  background-color:transparent!important;
+  border:1.5px solid rgba(91,52,72,.58)!important;
+  border-radius:28px!important;
+  box-shadow:0 8px 26px rgba(91,52,72,.08)!important;
+  backdrop-filter:blur(3px)!important;
+  -webkit-backdrop-filter:blur(3px)!important;
+  color:#402638!important;
+}
+.page-stepper.is-expanded{
+  background:transparent!important;
+  border-color:rgba(91,52,72,.68)!important;
+  border-radius:30px!important;
+  box-shadow:0 12px 32px rgba(91,52,72,.12)!important;
+}
+.page-stepper .stepper-center strong,
+.page-stepper .stepper-count,
+.page-stepper .stepper-label{
+  color:#402638!important;
+  text-shadow:0 1px 2px rgba(255,255,255,.75)!important;
+}
+.page-stepper .stepper-arrow,
+.page-stepper .stepper-pages button{
+  background:transparent!important;
+  color:#4b2b3d!important;
+  border:1.5px solid rgba(91,52,72,.58)!important;
+  border-radius:16px!important;
+  box-shadow:none!important;
+}
+.page-stepper .stepper-pages button.active{
+  background:rgba(255,255,255,.20)!important;
+  color:#8d345d!important;
+  border-color:rgba(141,52,93,.78)!important;
+  font-weight:800!important;
+}
+.page-stepper .stepper-arrow:hover,
+.page-stepper .stepper-pages button:hover{
+  background:rgba(255,255,255,.24)!important;
+  color:#8d345d!important;
+  border-color:rgba(141,52,93,.82)!important;
+}
