@@ -1398,3 +1398,13 @@ html,body{
 .ambient-scene::after{
   display:none!important;
 }
+
+/* Replace glass wallpaper with the user's cherry-blossom photograph */
+html,body{
+  background-color:#aaa3bd!important;
+  background-image:url("https://images.pexels.com/photos/31515738/pexels-photo-31515738.jpeg?auto=compress&cs=tinysrgb&w=1920")!important;
+  background-position:center center!important;
+  background-size:cover!important;
+  background-repeat:no-repeat!important;
+  background-attachment:fixed!important;
+}
