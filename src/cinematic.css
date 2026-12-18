@@ -1350,3 +1350,37 @@ body{display:block!important}
   padding-top:8px!important;
 }
 .react-app-host .topbar{margin-top:0!important}
+
+
+/* ROOT CAUSE FIX: ambient wallpaper was taking a full viewport in normal flow */
+.ambient-scene{
+  position:fixed!important;
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:0!important;
+  overflow:hidden!important;
+  pointer-events:none!important;
+}
+.react-app-host{
+  position:relative!important;
+  z-index:2!important;
+  display:block!important;
+  margin:0!important;
+  padding:0!important;
+}
+.react-app-host>.shell{
+  position:relative!important;
+  display:block!important;
+  min-height:0!important;
+  height:auto!important;
+  margin:0!important;
+}
+.react-app-host .main{
+  min-height:0!important;
+  height:auto!important;
+  padding-top:8px!important;
+  margin-top:0!important;
+}
