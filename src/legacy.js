@@ -43,6 +43,7 @@ const barChart=(id,items,totalLabel,format)=>{const el=$(id);if(!el)return;const
 barChart('valueChart',[{label:'Store Value',value:storeValue},{label:'Floor / WIP Value',value:floorValue}],'Total Inventory Value',v=>'PKR '+fmtMoney(v));
 barChart('quantityChart',[{label:'Store Quantity',value:storeTotal},{label:'Floor / WIP Quantity',value:floorTotal}],'Total Inventory Qty',v=>fmtMoney(v));
 barChart('detectedChart',detected.map(x=>({label:x[0],value:x[1]})),'Detected Rows',v=>Number(v).toLocaleString());
+barChart('healthChart',[{label:'Store Alerts',value:storeAlerts},{label:'Floor Alerts',value:floorAlerts},{label:'Healthy Records',value:healthy}],'Stock Health',v=>Number(v).toLocaleString());
 const dashAlerts=$('dashAlerts');if(dashAlerts)dashAlerts.innerHTML=alerts.slice(0,6).map(x=>'<div class="alert"><span><b>'+x.area+'</b> · '+esc(x.i.name)+' ('+esc(x.i.code)+')</span><strong>'+x.qty+' '+x.i.unit+'</strong></div>').join('')||'<div class="alert good"><span><b>All clear</b> · No low-stock alerts</span><strong>✓</strong></div>';
 const recentTable=$('recentTable');if(recentTable)recentTable.innerHTML='<div class="tablewrap"><table><thead><tr><th>Date</th><th>Type</th><th>Material</th><th>Qty</th><th>Person</th></tr></thead><tbody>'+db.tx.slice(0,6).map(t=>'<tr><td>'+esc(t.date)+'</td><td><span class="pill '+t.type.toLowerCase()+'">'+t.type+'</span></td><td>'+esc(t.name)+'</td><td>'+t.qty+' '+t.unit+'</td><td>'+esc(t.person)+'</td></tr>').join('')+(db.tx.length?'':empty(5,'No activity yet'))+'</tbody></table></div>';
  renderAll();
