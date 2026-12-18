@@ -183,6 +183,14 @@ export default function App() {
         const value=document.getElementById('slowValue'); if(value)value.textContent='PKR '+money(rows.reduce((sum,r)=>sum+Number(r.value||0),0));
       }
       document.getElementById('slowSearch')?.addEventListener('input',renderSlowMoving);
+      document.getElementById('slowExportBtn')?.addEventListener('click',()=>{
+        const rows=db.excelImports?.slow||[];
+        if(!rows.length){window.alert('No Slow Moving report data to export.');return;}
+        const header=['Item Code','Legacy Code','Item Description','UOM','Stock','Rate (PKR)','Value (PKR)','Days','Days (Rec.)','Last Received','Last Issued','Location'];
+        const csv=[header,...rows.map(r=>[r.code,r.legacyCode,r.name,r.unit,r.stock,r.rate,r.value,r.days,r.daysRec,r.lastReceived,r.lastIssued,r.location])].map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\\r\\n');
+        const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+        const a=document.createElement('a');a.href=url;a.download='PEL-Slow-Moving-Inventory-Status.csv';a.click();URL.revokeObjectURL(url);
+      });
       const originalGo=window.go;
       window.go=function(id){try{originalGo(id);}finally{if(id==='itr'){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));const page=document.getElementById('itr');if(page)page.classList.add('active');const title=document.getElementById('pageTitle');if(title)title.textContent='Unit 2 ITR';renderItrPage();window.dispatchEvent(new CustomEvent('mtr:pagechange',{detail:{id:'itr'}}));window.scrollTo({top:0,behavior:'smooth'});}else if(id==='slow'){const title=document.getElementById('pageTitle');if(title)title.textContent='Slow Moving';renderSlowMoving();}}};
       window.addEventListener('mtr:pagechange',e=>{if(e.detail?.id==='slow')renderSlowMoving();});
