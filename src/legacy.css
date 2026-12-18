@@ -9,3 +9,21 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{display:grid;grid-
 .cloudprogress{height:14px;background:#e8edf6;border-radius:99px;overflow:hidden;margin:12px 0}.cloudprogress>i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#5a70ff,#35d7c3,#b8f3dc);background-size:200% 100%;animation:liquid 2s linear infinite;transition:width .2s}.cloudprogress>i.done{background:linear-gradient(90deg,#20b987,#64e4b8)}.progressmeta{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:#718096;font-weight:700;margin-top:5px}.progressmeta b{color:#5368e8}.progresseta{font-size:11px;color:#718096;margin-top:5px;font-weight:650}.previewtable{max-height:420px;overflow:auto}.previewtable table{min-width:760px}.previewtable td.desc-cell{max-width:240px;min-width:180px;font-size:9px;line-height:1.3;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;word-break:break-word;cursor:default;color:inherit;vertical-align:top;padding:7px 8px}.previewtable td.desc-cell.expanded{max-width:320px;font-size:9px;line-height:1.3;white-space:normal;overflow-wrap:anywhere;background:#f0f3ff}@keyframes liquid{to{background-position:200% 0}}.cloudstatus{font-size:12px;color:#718096;margin:8px 0}.dangerbtn{background:#fff0f1;color:#c63c50;border:1px solid #ffd4d9}.uploadactions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 /* Oracle Slow Moving report layout */
 .slow-table-wrap{overflow:auto;max-height:calc(100vh - 310px);border-radius:16px}.slow-table{min-width:1500px;width:100%;border-collapse:separate;border-spacing:0;font-size:12px}.slow-table th{position:sticky;top:0;z-index:2;background:#edf2ff;color:#44536c;white-space:nowrap;padding:12px 10px;text-align:left;border-bottom:1px solid #dce4f1}.slow-table td{padding:10px;border-bottom:1px solid #e8edf5;vertical-align:top}.slow-table tbody tr:hover{background:#f4f7ff}.slow-table .slow-description{min-width:300px;max-width:440px;white-space:normal;line-height:1.45}.slow-table .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.slow-table .slow-rate{font-weight:800;color:#246b59}.slow-table td:nth-child(1),.slow-table td:nth-child(2){white-space:nowrap}.slow-stats{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:850px){.slow-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.slow-table-wrap{max-height:65vh}}
+
+/* Dashboard analytics */
+.dashboard-kpis{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:12px;margin:16px 0}
+.dashboard-kpis .stat{min-width:0;background:rgba(255,255,255,.78);border:1px solid rgba(130,150,180,.18);border-radius:16px;padding:16px;box-shadow:0 8px 24px rgba(35,55,85,.06)}
+.dashboard-kpis .stat strong{font-size:clamp(19px,2vw,27px);overflow-wrap:anywhere}
+.dashboard-charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0 24px}
+.dashboard-charts>.panel{min-width:0;padding:16px;border-radius:18px}
+.dash-chart{display:grid;gap:16px;padding:16px 4px 6px}
+.dash-chart-row{display:grid;gap:7px}
+.dash-chart-label{display:flex;justify-content:space-between;gap:12px;font-size:13px}
+.dash-chart-label strong{font-variant-numeric:tabular-nums;text-align:right}
+.dash-chart-track{height:13px;border-radius:99px;background:rgba(120,140,165,.14);overflow:hidden}
+.dash-chart-fill{height:100%;min-width:0;border-radius:99px;background:linear-gradient(90deg,#5478ee,#39b9ad);transition:width .65s ease}
+.dashboard-import-stats{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px}
+.dashboard-import-stats .stat{padding:10px;border-radius:12px;background:rgba(120,145,180,.07)}
+.dashboard-import-stats .stat strong{font-size:20px}
+@media(max-width:760px){.dashboard-charts{grid-template-columns:1fr}.dashboard-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-kpis .stat{padding:12px}}
+@media(max-width:390px){.dashboard-kpis{grid-template-columns:1fr}}
