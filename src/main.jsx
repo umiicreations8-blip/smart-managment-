@@ -5,6 +5,7 @@ import App from './App.jsx';
 import './legacy.css';
 import './liquid.css';
 import './cinematic.css';
+import './iosLiquidGlass.css';
 
 // Bundle SheetJS with the app so Excel upload never depends on a third-party CDN.
 window.XLSX = XLSX;
