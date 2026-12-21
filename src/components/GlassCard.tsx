@@ -1,5 +1,5 @@
 import React from 'react';
-import './glass-card.css';
+import '../glass-card.css';
 
 type GlassCardProps = {
   children: React.ReactNode;
