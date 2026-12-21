@@ -73,3 +73,31 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{display:grid;grid-
  .main{padding-top:8px!important}
  .topbar{min-height:64px!important;padding:8px 12px!important;margin-bottom:8px!important}
 }
+
+
+/* Original WebGL Liquid Glass — dashboard card fallback before the first GPU frame. */
+.dashboard-kpis > .stat[data-glass-host],
+.dashboard-import-stats > .stat[data-glass-host],
+.dashboard-cost-stats > .stat[data-glass-host],
+.dashboard-charts > .panel[data-glass-host],
+.itr-dashboard-card[data-glass-host]{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  background:rgba(255,255,255,.72);
+  border:1px solid rgba(255,255,255,.72);
+  box-shadow:0 14px 34px rgba(38,54,82,.075);
+}
+.dashboard-kpis > .stat[data-glass-host] > :not(canvas),
+.dashboard-import-stats > .stat[data-glass-host] > :not(canvas),
+.dashboard-cost-stats > .stat[data-glass-host] > :not(canvas),
+.dashboard-charts > .panel[data-glass-host] > :not(canvas),
+.itr-dashboard-card[data-glass-host] > :not(canvas){position:relative;z-index:1}
+.dashboard-kpis > .stat[data-glass-ready],
+.dashboard-import-stats > .stat[data-glass-ready],
+.dashboard-cost-stats > .stat[data-glass-ready],
+.dashboard-charts > .panel[data-glass-ready],
+.itr-dashboard-card[data-glass-ready]{
+  background:transparent;
+  border-color:transparent;
+}
