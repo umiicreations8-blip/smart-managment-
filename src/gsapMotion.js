@@ -3,46 +3,81 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
 
-// Presentation-only motion layer. It never reads or writes inventory/Firebase data.
+// Motion is deliberately isolated from inventory, Excel and Firebase logic.
 export function installGsapMotion() {
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let pageContext = null;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let pageContext;
   let frame = 0;
 
-  const animateActivePage = () => {
+  const animatePage = () => {
     cancelAnimationFrame(frame);
     frame = requestAnimationFrame(() => {
       pageContext?.revert();
-      pageContext = null;
+      pageContext = undefined;
 
-      const page = document.querySelector('.react-app-host .page.active');
-      if (!page || reduceMotion.matches) {
+      // The legacy dashboard markup is mounted in .react-app-host.
+      // Querying .page.active directly also supports its dynamically added pages.
+      const page = document.querySelector('.react-app-host .page.active')
+        || document.querySelector('.page.active');
+      if (!page || reduced.matches) {
         ScrollTrigger.refresh();
         return;
       }
 
       pageContext = gsap.context(() => {
-        const targets = page.querySelectorAll(
-          ':scope > .welcome, :scope > .stats > .stat, :scope > .panel, :scope > .toolbar, :scope > .tablewrap, :scope > .dashgrid > .panel'
-        );
+        const intro = page.querySelector('.welcome');
+        const cards = page.querySelectorAll('.stats .stat');
+        const panels = page.querySelectorAll('.panel');
+        const tables = page.querySelectorAll('.toolbar, .tablewrap');
 
-        targets.forEach((element) => {
-          gsap.fromTo(
-            element,
-            { autoAlpha: 0, y: 22, scale: 0.985, filter: 'blur(5px)' },
+        if (intro) {
+          gsap.fromTo(intro,
+            { autoAlpha: 0, y: 34, filter: 'blur(7px)' },
+            { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 0.85, ease: 'power3.out' }
+          );
+        }
+
+        if (cards.length) {
+          gsap.fromTo(cards,
+            { autoAlpha: 0, y: 48, scale: 0.94, rotateX: 7, transformPerspective: 800 },
             {
-              autoAlpha: 1,
-              y: 0,
-              scale: 1,
-              filter: 'blur(0px)',
-              duration: 0.68,
-              ease: 'power3.out',
-              overwrite: 'auto',
-              scrollTrigger: {
-                trigger: element,
-                start: 'top 92%',
-                once: true
-              }
+              autoAlpha: 1, y: 0, scale: 1, rotateX: 0,
+              duration: 0.85, stagger: 0.11, delay: 0.08,
+              ease: 'back.out(1.35)', overwrite: 'auto'
+            }
+          );
+        }
+
+        if (panels.length) {
+          gsap.fromTo(panels,
+            { autoAlpha: 0, y: 38, scale: 0.975 },
+            {
+              autoAlpha: 1, y: 0, scale: 1,
+              duration: 0.8, stagger: 0.1, delay: 0.12,
+              ease: 'power3.out', overwrite: 'auto'
+            }
+          );
+        }
+
+        if (tables.length) {
+          gsap.fromTo(tables,
+            { autoAlpha: 0, y: 24 },
+            {
+              autoAlpha: 1, y: 0,
+              duration: 0.65, stagger: 0.08, delay: 0.18,
+              ease: 'power2.out', overwrite: 'auto'
+            }
+          );
+        }
+
+        // Scroll-linked reveals for longer pages.
+        page.querySelectorAll('.tablewrap, .panel').forEach((element) => {
+          if (element.getBoundingClientRect().top < window.innerHeight * 0.9) return;
+          gsap.fromTo(element,
+            { y: 26, autoAlpha: 0.75 },
+            {
+              y: 0, autoAlpha: 1, duration: 0.65, ease: 'power2.out',
+              scrollTrigger: { trigger: element, start: 'top 92%', once: true }
             }
           );
         });
@@ -52,11 +87,9 @@ export function installGsapMotion() {
     });
   };
 
-  const onPageChange = () => animateActivePage();
-  const onMotionPreferenceChange = () => animateActivePage();
+  const onPageChange = () => animatePage();
+  const onPreferenceChange = () => animatePage();
 
-  // Subtle desktop-only lift for glass cards and controls; touch users keep
-  // the existing tap/ripple behavior without hover-driven movement.
   const onPointerOver = (event) => {
     if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
     const target = event.target instanceof Element
@@ -64,10 +97,11 @@ export function installGsapMotion() {
       : null;
     if (!target || target.contains(event.relatedTarget)) return;
     gsap.to(target, {
-      y: -3,
-      scale: target.matches('.btn, .stepper-pages button') ? 1.025 : 1.012,
-      duration: 0.24,
-      ease: 'power2.out',
+      y: -6,
+      scale: target.matches('.btn, .stepper-pages button') ? 1.045 : 1.025,
+      boxShadow: '0 22px 48px rgba(215, 95, 160, 0.18)',
+      duration: 0.28,
+      ease: 'power3.out',
       overwrite: 'auto'
     });
   };
@@ -78,26 +112,23 @@ export function installGsapMotion() {
       : null;
     if (!target || target.contains(event.relatedTarget)) return;
     gsap.to(target, {
-      y: 0,
-      scale: 1,
-      duration: 0.3,
-      ease: 'power2.out',
-      overwrite: 'auto'
+      y: 0, scale: 1, clearProps: 'boxShadow',
+      duration: 0.38, ease: 'elastic.out(1, 0.55)', overwrite: 'auto'
     });
   };
 
   window.addEventListener('mtr:pagechange', onPageChange);
   document.addEventListener('pointerover', onPointerOver);
   document.addEventListener('pointerout', onPointerOut);
-  reduceMotion.addEventListener?.('change', onMotionPreferenceChange);
-  animateActivePage();
+  reduced.addEventListener?.('change', onPreferenceChange);
+  animatePage();
 
   return () => {
     cancelAnimationFrame(frame);
     window.removeEventListener('mtr:pagechange', onPageChange);
     document.removeEventListener('pointerover', onPointerOver);
     document.removeEventListener('pointerout', onPointerOut);
-    reduceMotion.removeEventListener?.('change', onMotionPreferenceChange);
+    reduced.removeEventListener?.('change', onPreferenceChange);
     pageContext?.revert();
     ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
   };
