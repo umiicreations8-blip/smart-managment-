@@ -101,3 +101,25 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{display:grid;grid-
   background:transparent;
   border-color:transparent;
 }
+
+
+/* WebGL Liquid Glass on every native action button across the app.
+   The existing button DOM nodes stay intact, so Excel/PDF upload and legacy handlers remain connected. */
+button[data-glass-host]{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  transform:translateZ(0);
+  transition:box-shadow .28s ease,border-color .28s ease,filter .28s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+button[data-glass-host]:focus-visible{
+  outline:2px solid rgba(91,126,255,.72);
+  outline-offset:3px;
+}
+button[data-glass-host]:active{
+  filter:saturate(1.12);
+}
+@media(prefers-reduced-motion:reduce){
+  button[data-glass-host]{transition:none}
+}
