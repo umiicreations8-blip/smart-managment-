@@ -1,0 +1,197 @@
+/* iOS-inspired Liquid Glass theme — presentation-only overrides.
+   Neutral pearl glass, graphite typography and restrained system-blue accents.
+   Existing inventory, Excel, Firebase and navigation logic is intentionally untouched. */
+
+:root{
+  --bg:#edf1f6!important;
+  --ink:#202633!important;
+  --muted:#778294!important;
+  --line:rgba(255,255,255,.62)!important;
+  --glass:rgba(255,255,255,.48)!important;
+  --blue:#3978e8!important;
+  --cyan:#6b9fe9!important;
+  --shadow:0 18px 55px rgba(40,55,78,.10)!important;
+  --motion-ease:cubic-bezier(.22,.72,.18,1);
+}
+html,body,#root{
+  min-height:100%;
+  background:#edf1f6!important;
+  color:#202633!important;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,"Segoe UI",sans-serif!important;
+}
+body{
+  background:
+    radial-gradient(ellipse at 8% 4%,rgba(255,255,255,.95),transparent 38%),
+    radial-gradient(ellipse at 92% 15%,rgba(210,225,245,.65),transparent 36%),
+    linear-gradient(145deg,#eef2f7 0%,#e8edf4 52%,#f4f6f9 100%)!important;
+  color:#202633!important;
+}
+button,input,select,textarea{font-family:inherit!important}
+
+/* Soft moving light field instead of a dark or pink wallpaper. */
+.ambient-scene{
+  background:
+    radial-gradient(ellipse at 14% 8%,rgba(255,255,255,.9),transparent 34%),
+    radial-gradient(ellipse at 88% 24%,rgba(191,213,244,.52),transparent 34%),
+    radial-gradient(ellipse at 55% 92%,rgba(220,230,242,.68),transparent 38%),
+    linear-gradient(135deg,#edf1f6 0%,#e8eef5 48%,#f5f7fa 100%)!important;
+}
+.ambient-scene::before{
+  opacity:.13!important;
+  background:repeating-linear-gradient(125deg,transparent 0 82px,rgba(255,255,255,.75) 83px,transparent 85px 166px)!important;
+  animation:iosLightDrift 42s linear infinite!important;
+}
+.ambient-scene::after{
+  opacity:.42!important;
+  background:radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.88),transparent 66%)!important;
+  filter:blur(48px)!important;
+}
+.ambient-blob{mix-blend-mode:screen!important;filter:blur(72px)!important;opacity:.72!important}
+.blob-a{background:radial-gradient(circle,rgba(255,255,255,.9),rgba(196,215,244,.12) 60%,transparent 74%)!important}
+.blob-b{background:radial-gradient(circle,rgba(175,204,239,.38),rgba(221,233,248,.05) 62%,transparent 74%)!important}
+.blob-c{background:radial-gradient(circle,rgba(220,228,239,.56),transparent 72%)!important}
+.ambient-grid{opacity:.055!important;background-image:linear-gradient(rgba(96,116,145,.18) 1px,transparent 1px),linear-gradient(90deg,rgba(96,116,145,.18) 1px,transparent 1px)!important}
+.cursor-light{background:radial-gradient(circle,rgba(255,255,255,.7),rgba(150,183,226,.10) 42%,transparent 72%)!important}
+@keyframes iosLightDrift{to{transform:translate3d(2%,1%,0) rotate(-8deg)}}
+
+/* Clean top area and floating glass navigation. */
+.topbar{
+  background:linear-gradient(135deg,rgba(255,255,255,.66),rgba(255,255,255,.34))!important;
+  border:1px solid rgba(255,255,255,.82)!important;
+  border-radius:25px!important;
+  box-shadow:0 12px 38px rgba(49,65,91,.07),inset 0 1px rgba(255,255,255,.95)!important;
+  backdrop-filter:blur(32px) saturate(1.65)!important;
+  -webkit-backdrop-filter:blur(32px) saturate(1.65)!important;
+}
+.topbar .eyebrow{color:#8290a3!important;letter-spacing:2px!important}
+.topbar h1{color:#202a3a!important;text-shadow:none!important;font-weight:750!important;letter-spacing:-1.2px!important}
+.datepill,.userpill{
+  background:rgba(255,255,255,.52)!important;
+  border:1px solid rgba(255,255,255,.88)!important;
+  color:#596679!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.9),0 5px 16px rgba(44,60,84,.05)!important;
+  backdrop-filter:blur(22px)!important;
+}
+.avatar{background:linear-gradient(145deg,#fff,#dce6f4)!important;color:#416da9!important}
+
+/* Pearl glass surfaces with a thin refractive edge. */
+.stat,.panel,.tablewrap,.dashboard-charts>.panel{
+  color:#202633!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.68),rgba(248,250,253,.42))!important;
+  border:1px solid rgba(255,255,255,.88)!important;
+  box-shadow:0 16px 44px rgba(45,61,85,.075),inset 0 1px rgba(255,255,255,.98),inset 0 -1px rgba(191,204,222,.18)!important;
+  backdrop-filter:blur(30px) saturate(1.55)!important;
+  -webkit-backdrop-filter:blur(30px) saturate(1.55)!important;
+}
+.stat:hover,.panel:hover{
+  border-color:rgba(255,255,255,.98)!important;
+  box-shadow:0 22px 56px rgba(45,61,85,.11),inset 0 1px rgba(255,255,255,1)!important;
+}
+.stathead,.panelhead small,.hint,.sub,.welcome p{color:#758196!important}
+.stat strong,.welcome h2,.panelhead h3,.sectiontitle{color:#202b3b!important}
+.stat::after{background:radial-gradient(circle,rgba(255,255,255,.68),transparent 72%)!important}
+.stat::before{opacity:.5!important}
+.alert{background:rgba(255,244,241,.72)!important;border-color:rgba(255,255,255,.9)!important;color:#795b5b!important}
+.alert b{color:#bd5964!important}
+.alert.good{background:rgba(232,247,240,.76)!important;border-color:rgba(255,255,255,.92)!important;color:#416c59!important}
+.alert.good b{color:#24845c!important}
+
+/* Restrained iOS system-blue actions and rounded controls. */
+.btn{
+  color:#42516a!important;
+  background:rgba(255,255,255,.58)!important;
+  border:1px solid rgba(255,255,255,.9)!important;
+  border-radius:999px!important;
+  box-shadow:0 5px 16px rgba(42,59,87,.06),inset 0 1px rgba(255,255,255,.95)!important;
+  font-weight:650!important;
+}
+.btn.primary{
+  color:#fff!important;
+  background:linear-gradient(135deg,#4d8df0,#3474dc)!important;
+  border:1px solid rgba(255,255,255,.58)!important;
+  box-shadow:0 9px 22px rgba(55,119,222,.24),inset 0 1px rgba(255,255,255,.35)!important;
+}
+.btn.soft{background:rgba(255,255,255,.46)!important;color:#52647d!important}
+.btn.danger,.btn.dangerbtn{background:rgba(255,239,240,.78)!important;color:#bb4f5b!important;border-color:rgba(255,255,255,.9)!important}
+.btn:hover{filter:brightness(1.035)!important}
+.btn:focus-visible,.stepper-arrow:focus-visible{outline:3px solid rgba(53,122,226,.35)!important;outline-offset:3px!important}
+
+/* Native-looking fields and calm table headers. */
+.search input,.field input,.field select{
+  color:#253247!important;
+  background:rgba(255,255,255,.58)!important;
+  border:1px solid rgba(255,255,255,.94)!important;
+  border-radius:15px!important;
+  box-shadow:inset 0 1px 2px rgba(65,82,108,.035)!important;
+}
+.search input::placeholder,.field input::placeholder{color:#9aa5b5!important}
+.field label{color:#66758b!important}
+.search:before{color:#8795a8!important}
+.search input:focus,.field input:focus,.field select:focus{
+  background:rgba(255,255,255,.86)!important;
+  border-color:rgba(73,139,230,.56)!important;
+  box-shadow:0 0 0 4px rgba(67,132,222,.11)!important;
+}
+.tablewrap{overflow:auto!important}
+table{color:#273449!important}
+th{background:rgba(245,248,252,.78)!important;color:#75849a!important;border-bottom:1px solid rgba(190,202,220,.32)!important}
+td{color:#46546a!important;border-bottom:1px solid rgba(190,202,220,.24)!important}
+tbody tr:hover{background:rgba(224,235,249,.46)!important}
+.code{color:#3978d5!important}
+.pill{background:rgba(224,235,251,.85)!important;color:#4775b4!important}
+.pill.issue{background:rgba(255,232,235,.88)!important;color:#bd5664!important}
+.pill.received{background:rgba(226,245,235,.88)!important;color:#27845e!important}
+.empty{color:#8a96a8!important}
+.low{color:#c94e5b!important}.stockgood{color:#27845e!important}
+.bartrack{background:rgba(170,185,207,.22)!important}
+.barfill{background:linear-gradient(90deg,#83a9e7,#4e8bdc)!important}
+.dashboard-charts>.panel:before{background:radial-gradient(circle,rgba(105,157,224,.10),transparent 70%)!important}
+.modern-donut-hole strong{color:#26344a!important}
+.modern-legend-row{color:#68768b!important}
+.modern-legend-row b{color:#27364d!important}
+
+/* Floating translucent capsule navigator. */
+.page-stepper{
+  background:linear-gradient(135deg,rgba(255,255,255,.76),rgba(246,249,253,.55))!important;
+  color:#28364b!important;
+  border:1px solid rgba(255,255,255,.96)!important;
+  border-radius:28px!important;
+  box-shadow:0 18px 52px rgba(39,57,84,.16),inset 0 1px rgba(255,255,255,1)!important;
+  backdrop-filter:blur(36px) saturate(1.7)!important;
+  -webkit-backdrop-filter:blur(36px) saturate(1.7)!important;
+}
+.page-stepper::before{
+  background:linear-gradient(115deg,rgba(255,255,255,.98),rgba(154,185,225,.42),rgba(255,255,255,.94))!important;
+  opacity:.7!important;
+}
+.stepper-arrow{
+  background:rgba(255,255,255,.68)!important;
+  color:#3978d5!important;
+  border:1px solid rgba(255,255,255,.95)!important;
+  box-shadow:0 4px 14px rgba(44,61,86,.07),inset 0 1px white!important;
+}
+.stepper-center strong{color:#27364b!important}
+.stepper-label,.stepper-count{color:#8794a7!important}
+.stepper-track{background:rgba(143,161,187,.22)!important}
+.stepper-track i{background:linear-gradient(90deg,#8db3eb,#397bdc)!important;box-shadow:0 0 12px rgba(67,130,220,.25)!important}
+.liquid-toast{background:rgba(255,255,255,.88)!important;border-color:rgba(255,255,255,.95)!important;color:#253247!important;box-shadow:0 14px 42px rgba(35,52,79,.16)!important;backdrop-filter:blur(28px)!important}
+.toast-copy{color:#344258!important}
+.liquid-modal{background:linear-gradient(145deg,rgba(255,255,255,.94),rgba(239,244,250,.86))!important;border-color:rgba(255,255,255,.98)!important;box-shadow:0 26px 80px rgba(34,49,72,.22),inset 0 1px white!important}
+.liquid-modal h2{color:#243148!important}.modal-message{color:#647187!important}.modal-kicker{color:#8390a3!important}
+.modal-symbol{background:rgba(222,235,251,.9)!important;color:#3f78c5!important}
+
+/* Keep the design responsive and avoid excessive motion where disabled. */
+@media(max-width:900px){
+  .main{padding-top:10px!important}
+  .topbar{margin-bottom:12px!important}
+}
+@media(max-width:600px){
+  .main{padding-left:13px!important;padding-right:13px!important;padding-bottom:108px!important}
+  .topbar h1{font-size:clamp(23px,6vw,30px)!important}
+  .welcome h2{font-size:22px!important}
+  .stat,.panel{border-radius:19px!important}
+  .page-stepper{bottom:calc(9px + env(safe-area-inset-bottom))!important;padding:9px 11px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .ambient-scene::before,.ambient-scene::after,.ambient-blob,.page-stepper{animation:none!important}
+}
