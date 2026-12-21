@@ -55,13 +55,48 @@ export function installGsapMotion() {
   const onPageChange = () => animateActivePage();
   const onMotionPreferenceChange = () => animateActivePage();
 
+  // Subtle desktop-only lift for glass cards and controls; touch users keep
+  // the existing tap/ripple behavior without hover-driven movement.
+  const onPointerOver = (event) => {
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    const target = event.target instanceof Element
+      ? event.target.closest('.stat, .panel, .btn, .stepper-pages button')
+      : null;
+    if (!target || target.contains(event.relatedTarget)) return;
+    gsap.to(target, {
+      y: -3,
+      scale: target.matches('.btn, .stepper-pages button') ? 1.025 : 1.012,
+      duration: 0.24,
+      ease: 'power2.out',
+      overwrite: 'auto'
+    });
+  };
+
+  const onPointerOut = (event) => {
+    const target = event.target instanceof Element
+      ? event.target.closest('.stat, .panel, .btn, .stepper-pages button')
+      : null;
+    if (!target || target.contains(event.relatedTarget)) return;
+    gsap.to(target, {
+      y: 0,
+      scale: 1,
+      duration: 0.3,
+      ease: 'power2.out',
+      overwrite: 'auto'
+    });
+  };
+
   window.addEventListener('mtr:pagechange', onPageChange);
+  document.addEventListener('pointerover', onPointerOver);
+  document.addEventListener('pointerout', onPointerOut);
   reduceMotion.addEventListener?.('change', onMotionPreferenceChange);
   animateActivePage();
 
   return () => {
     cancelAnimationFrame(frame);
     window.removeEventListener('mtr:pagechange', onPageChange);
+    document.removeEventListener('pointerover', onPointerOver);
+    document.removeEventListener('pointerout', onPointerOut);
     reduceMotion.removeEventListener?.('change', onMotionPreferenceChange);
     pageContext?.revert();
     ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
