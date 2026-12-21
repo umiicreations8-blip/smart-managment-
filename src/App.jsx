@@ -5,6 +5,7 @@ import legacyLogic from './legacy.js?raw';
 import slowMovingMarkup from './slowMovingPage.html?raw';
 import { installGsapMotion } from './gsapMotion.js';
 import DashboardGlassMounts from './components/DashboardGlassMounts.jsx';
+import GlassButtonMounts from './components/GlassButtonMounts.jsx';
 
 function inferToastType(message) {
   const value = String(message || '').toLowerCase();
@@ -252,7 +253,7 @@ export default function App() {
         <span className="ambient-blob blob-c" /><span className="ambient-grid" />
       </div>
       <div className="cursor-light" aria-hidden="true" />
-      <div className="react-app-host" /><DashboardGlassMounts />
+      <div className="react-app-host" /><DashboardGlassMounts /><GlassButtonMounts />
       <motion.nav ref={stepperRef} className={`page-stepper${barExpanded ? ' is-expanded' : ''}`} aria-label="Page navigation" onClick={event => { const pageButton = event.target instanceof Element ? event.target.closest('.stepper-pages button') : null; if (pageButton) { const id = pageButton.dataset.page; if (id) window.go?.(id); setBarExpanded(true); return; } setBarExpanded(true); }} onPointerDown={event => { const rect = event.currentTarget.getBoundingClientRect(); setWaterRipple({ x: event.clientX - rect.left, y: event.clientY - rect.top, id: Date.now() }); }} onPointerEnter={event => { if (event.pointerType === 'mouse') { setBarHovered(true); setBarExpanded(true); } }} onPointerLeave={event => { if (event.pointerType === 'mouse') setBarHovered(false); }} onTouchStart={event => { touchStartX.current = event.touches[0]?.clientX ?? null; }} onTouchEnd={event => { const start = touchStartX.current; const end = event.changedTouches[0]?.clientX; touchStartX.current = null; if (start == null || end == null) return; const delta = end - start; if (Math.abs(delta) < 42) return; const nextIndex = Math.min(pageSequence.length - 1, Math.max(0, pageIndex + (delta < 0 ? 1 : -1))); if (nextIndex !== pageIndex) window.go?.(pageSequence[nextIndex][0]); setBarExpanded(true); }} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .4, type: 'spring', stiffness: 220, damping: 24 }}>
         <button type="button" className="stepper-center" aria-label={barExpanded ? "Page navigation expanded" : "Expand page navigation"} aria-expanded={barExpanded}><motion.strong key={activePage} initial={{ opacity: 0, y: 9 }} animate={{ opacity: 1, y: 0 }} transition={{ type: 'spring', stiffness: 330, damping: 24 }}>{pageSequence[pageIndex][1]}</motion.strong></button>
         {waterRipple && <motion.span key={waterRipple.id} className="stepper-water-ripple" style={{ left: waterRipple.x, top: waterRipple.y }} initial={{ opacity: .7, scale: .05 }} animate={{ opacity: 0, scale: 8 }} transition={{ duration: .85, ease: "easeOut" }} onAnimationComplete={() => setWaterRipple(current => current?.id === waterRipple.id ? null : current)} />}
