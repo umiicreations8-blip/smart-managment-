@@ -536,3 +536,42 @@ button.btn.danger:not([data-glass-host]),button.btn.dangerbtn:not([data-glass-ho
   background:linear-gradient(145deg,rgba(255,255,255,.70),rgba(255,218,228,.40))!important;
 }
 button:disabled{opacity:.48!important;transform:none!important}
+
+
+/* Page-level search fields: remove the previous purple input skin and use the
+   actual multi-layer WebGL Liquid Glass Search component instead. */
+.page .toolbar .search.has-glass-search{
+  display:block!important;
+  width:min(100%,460px)!important;
+  min-width:0!important;
+  height:auto!important;
+  padding:0!important;
+  overflow:visible!important;
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+.page .toolbar .search.has-glass-search::before{display:none!important;content:none!important}
+.page .toolbar .search.has-glass-search .legacy-search-input-hidden{display:none!important}
+.page-glass-search-mount,.page-glass-search-field{width:100%!important;max-width:none!important;min-width:0!important}
+.page-glass-search-field [data-glass-host]{
+  min-height:48px!important;
+  background:rgba(255,255,255,.16)!important;
+  border:1px solid rgba(255,255,255,.62)!important;
+  border-radius:18px!important;
+  box-shadow:0 9px 26px rgba(37,49,77,.13),inset 0 1px rgba(255,255,255,.72)!important;
+}
+.page-glass-search-field [data-glass-host][data-glass-ready]{
+  background:transparent!important;
+  border-color:transparent!important;
+  box-shadow:none!important;
+}
+.page-glass-search-field [data-glass-host] input{
+  color:#27334a!important;
+  caret-color:#7444cf!important;
+}
+.page-glass-search-field [data-glass-host] input::placeholder{color:rgba(48,59,82,.58)!important}
+.page-glass-search-field [data-glass-drop]{color:#7041c8!important}
