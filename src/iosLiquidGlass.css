@@ -485,3 +485,54 @@ input[type="search"]:focus,
   }
   .topbar .topright{order:2;margin-left:auto}
 }
+
+
+/* Clear liquid-glass finish for every remaining native dashboard button.
+   React GlassButton controls keep their WebGL refraction; legacy buttons retain
+   their original click handlers while receiving the same translucent surface. */
+button:not([data-glass-host]),
+[role="button"]:not([data-glass-host]){
+  position:relative!important;
+  isolation:isolate;
+  color:#563b83!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.58),rgba(226,214,255,.25))!important;
+  border:1px solid rgba(255,255,255,.78)!important;
+  border-radius:999px!important;
+  box-shadow:0 7px 20px rgba(70,48,115,.12),inset 0 1px 0 rgba(255,255,255,.96),inset 0 -1px 0 rgba(139,92,246,.10)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(1.55)!important;
+  backdrop-filter:blur(18px) saturate(1.55)!important;
+  transition:transform .24s cubic-bezier(.2,.75,.2,1),box-shadow .24s ease,background .24s ease,border-color .24s ease!important;
+}
+button:not([data-glass-host])::before,
+[role="button"]:not([data-glass-host])::before{
+  content:"";
+  position:absolute;
+  inset:1px 2px auto;
+  height:48%;
+  border-radius:inherit;
+  background:linear-gradient(180deg,rgba(255,255,255,.38),transparent);
+  pointer-events:none;
+  z-index:-1;
+}
+button:not([data-glass-host]):hover,
+[role="button"]:not([data-glass-host]):hover{
+  transform:translateY(-1px)!important;
+  border-color:rgba(255,255,255,.98)!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.72),rgba(210,190,255,.36))!important;
+  box-shadow:0 11px 26px rgba(70,48,115,.17),inset 0 1px rgba(255,255,255,1)!important;
+}
+button:not([data-glass-host]):active,
+[role="button"]:not([data-glass-host]):active{
+  transform:scale(.975)!important;
+  box-shadow:0 3px 10px rgba(70,48,115,.12),inset 0 2px 5px rgba(91,61,145,.10)!important;
+}
+button.btn.primary:not([data-glass-host]){
+  color:#fff!important;
+  background:linear-gradient(145deg,rgba(167,139,250,.72),rgba(109,53,212,.66))!important;
+  border-color:rgba(255,255,255,.82)!important;
+}
+button.btn.danger:not([data-glass-host]),button.btn.dangerbtn:not([data-glass-host]){
+  color:#a64a65!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.70),rgba(255,218,228,.40))!important;
+}
+button:disabled{opacity:.48!important;transform:none!important}
