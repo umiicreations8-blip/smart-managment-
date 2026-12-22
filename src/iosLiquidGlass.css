@@ -540,7 +540,7 @@ button:disabled{opacity:.48!important;transform:none!important}
 
 /* Page-level search fields: remove the previous purple input skin and use the
    actual multi-layer WebGL Liquid Glass Search component instead. */
-.page .toolbar .search.has-glass-search{
+.toolbar .search.has-glass-search{
   display:block!important;
   width:min(100%,460px)!important;
   min-width:0!important;
@@ -554,8 +554,8 @@ button:disabled{opacity:.48!important;transform:none!important}
   -webkit-backdrop-filter:none!important;
   backdrop-filter:none!important;
 }
-.page .toolbar .search.has-glass-search::before{display:none!important;content:none!important}
-.page .toolbar .search.has-glass-search .legacy-search-input-hidden{display:none!important}
+.toolbar .search.has-glass-search::before{display:none!important;content:none!important}
+.toolbar .search.has-glass-search .legacy-search-input-hidden{display:none!important}
 .page-glass-search-mount,.page-glass-search-field{width:100%!important;max-width:none!important;min-width:0!important}
 .page-glass-search-field [data-glass-host]{
   min-height:48px!important;
