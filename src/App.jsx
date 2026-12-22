@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import legacyMarkup from './legacyMarkup.html?raw';
 import legacyLogic from './legacy.js?raw';
@@ -6,6 +7,7 @@ import slowMovingMarkup from './slowMovingPage.html?raw';
 import { installGsapMotion } from './gsapMotion.js';
 import DashboardGlassMounts from './components/DashboardGlassMounts.jsx';
 import { GlassActionButton, GlassButton } from '@/components/liquid-glass';
+import { GlassSearch } from '@/components/liquid-glass/glass-search';
 
 function inferToastType(message) {
   const value = String(message || '').toLowerCase();
@@ -25,6 +27,7 @@ export default function App() {
     ['history', 'History'], ['reports', 'Reports']
   ];
   const [activePage, setActivePage] = useState('dashboard');
+  const [searchHost, setSearchHost] = useState(null);
   const [barExpanded, setBarExpanded] = useState(false);
   const [barHovered, setBarHovered] = useState(false);
   const touchStartX = useRef(null);
@@ -120,6 +123,7 @@ export default function App() {
       .replace(/<div class="stats" style="display:none">[\s\S]*?<div class="panel itr-dashboard-card"/, '<div class="panel itr-dashboard-card"')
       .replace('<div class="dashgrid" style="display:none">', '<div class="dashgrid dashboard-panels">');
     if (appHost) appHost.innerHTML = dashboardMarkup;
+    setSearchHost(document.querySelector('.topbar'));
     const detectedRoutes = { Store: 'store', Inventory: 'items', Issue: 'issue', 'Slow Moving': 'slow' };
     const decorateDetectedRows = () => document.querySelectorAll('#pdfDetectedCounts .stat').forEach(card => {
       const label = card.querySelector('.stathead')?.textContent || '';
@@ -254,6 +258,45 @@ export default function App() {
       </div>
       <div className="cursor-light" aria-hidden="true" />
       <div className="react-app-host" /><DashboardGlassMounts />
+      {searchHost && createPortal(
+        <div className="global-glass-search">
+          <GlassSearch
+            label="Search Smart Management"
+            placeholder="Search pages and actions..."
+            className="global-glass-search-field w-full"
+            material="tinted"
+            tint={0.72}
+            blur={3.5}
+            tempo="quick"
+            limit={8}
+            layers={[
+              {
+                value: 'pages',
+                label: 'Pages',
+                icon: <span aria-hidden="true">▦</span>,
+                items: pageSequence.map(([id, label]) => ({ value: id, label, description: 'Open ' + label }))
+              },
+              {
+                value: 'actions',
+                label: 'Quick actions',
+                icon: <span aria-hidden="true">✦</span>,
+                items: [
+                  { value: 'pdfimports', label: 'Open Excel Upload Center', description: 'Import inventory Excel files', keywords: ['upload', 'excel', 'import'] },
+                  { value: 'issue', label: 'Create Material Issue', description: 'Open issue material page', keywords: ['new issue', 'voucher'] },
+                  { value: 'received', label: 'Open Received Records', description: 'View received entries', keywords: ['receive', 'inward'] },
+                  { value: 'lowstock', label: 'Check Low Stock', description: 'View stock alerts', keywords: ['alert', 'minimum'] }
+                ]
+              }
+            ]}
+            onAction={(item) => {
+              window.go?.(item.value);
+              setActivePage(item.value);
+              setBarExpanded(true);
+            }}
+          />
+        </div>,
+        searchHost
+      )}
       <motion.nav ref={stepperRef} className={`page-stepper${barExpanded ? ' is-expanded' : ''}`} aria-label="Page navigation" onClick={event => { const pageButton = event.target instanceof Element ? event.target.closest('.stepper-pages button') : null; if (pageButton) { const id = pageButton.dataset.page; if (id) window.go?.(id); setBarExpanded(true); return; } setBarExpanded(true); }} onPointerDown={event => { const rect = event.currentTarget.getBoundingClientRect(); setWaterRipple({ x: event.clientX - rect.left, y: event.clientY - rect.top, id: Date.now() }); }} onPointerEnter={event => { if (event.pointerType === 'mouse') { setBarHovered(true); setBarExpanded(true); } }} onPointerLeave={event => { if (event.pointerType === 'mouse') setBarHovered(false); }} onTouchStart={event => { touchStartX.current = event.touches[0]?.clientX ?? null; }} onTouchEnd={event => { const start = touchStartX.current; const end = event.changedTouches[0]?.clientX; touchStartX.current = null; if (start == null || end == null) return; const delta = end - start; if (Math.abs(delta) < 42) return; const nextIndex = Math.min(pageSequence.length - 1, Math.max(0, pageIndex + (delta < 0 ? 1 : -1))); if (nextIndex !== pageIndex) window.go?.(pageSequence[nextIndex][0]); setBarExpanded(true); }} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .4, type: 'spring', stiffness: 220, damping: 24 }}>
         <GlassActionButton type="button" className="stepper-center glass-nav-trigger" material="tinted" size="lg" pendingLabel="Opening pages…" successLabel="Pages ready" resetAfter={850} aria-label={barExpanded ? "Page navigation expanded" : "Expand page navigation"} aria-expanded={barExpanded} onAction={async () => { setBarExpanded(value => !value); await Promise.resolve(); }}>{pageSequence[pageIndex][1]}</GlassActionButton>
         {waterRipple && <motion.span key={waterRipple.id} className="stepper-water-ripple" style={{ left: waterRipple.x, top: waterRipple.y }} initial={{ opacity: .7, scale: .05 }} animate={{ opacity: 0, scale: 8 }} transition={{ duration: .85, ease: "easeOut" }} onAnimationComplete={() => setWaterRipple(current => current?.id === waterRipple.id ? null : current)} />}
