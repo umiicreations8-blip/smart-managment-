@@ -132,6 +132,8 @@ export default function App() {
       host.appendChild(mount);
       host.classList.add('has-glass-search');
       input.classList.add('legacy-search-input-hidden');
+      input.hidden = true;
+      input.setAttribute('aria-hidden', 'true');
       return { mount, input, label: input.getAttribute('aria-label') || input.placeholder || 'Search inventory' };
     }).filter(Boolean);
     setPageSearchHosts(searchHosts);
