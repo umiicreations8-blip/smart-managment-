@@ -101,6 +101,8 @@ export type GlassActionButtonProps = {
    */
   sweep?: boolean | GlassActionSweep
   material?: GlassMaterial
+  /** Keep the CSS surface instead of drawing a WebGL rim. */
+  glassDisabled?: boolean
   size?: 'sm' | 'md' | 'lg'
   /** Clear glass: how much tint covers the backdrop (0–1). */
   tint?: number
@@ -190,6 +192,7 @@ export function GlassActionButton({
   icon,
   sweep = false,
   material = 'clear',
+  glassDisabled = false,
   size = 'md',
   tint,
   disabled = false,
@@ -310,7 +313,7 @@ export function GlassActionButton({
       className={`inline-flex shrink-0 cursor-pointer items-center rounded-full font-semibold whitespace-nowrap outline-none select-none focus-visible:ring-2 focus-visible:ring-[#3291FF] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:cursor-default ${s.host} ${fallback[material]} ${className}`}
       {...rest}
     >
-      <GlassLayer material={material} tint={tint} droplet={state === 'idle' ? 'apart' : 'merged'} pulse={landed} pulseHold={swollen} />
+      <GlassLayer material={material} disabled={glassDisabled} tint={tint} droplet={state === 'idle' ? 'apart' : 'merged'} pulse={landed} pulseHold={swollen} />
       <style href="liquid-glass-letters" precedence="default">
         {LETTERS_CSS}
       </style>
