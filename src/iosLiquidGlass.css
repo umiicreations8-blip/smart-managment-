@@ -356,3 +356,82 @@ body::after{
 }
 .uploadactions .btn.primary:active{transform:translateY(0) scale(.98)!important}
 .uploadactions .btn.primary:focus-visible{outline:3px solid rgba(55,126,224,.28)!important;outline-offset:3px!important}
+
+
+/* Unified amethyst / purple Liquid Glass controls across the whole dashboard. */
+:root{
+  --accent-purple:#8b5cf6;
+  --accent-purple-deep:#6d35d4;
+  --accent-purple-soft:rgba(139,92,246,.16);
+}
+.btn:not(.danger):not(.dangerbtn),
+button.btn:not(.danger):not(.dangerbtn){
+  color:#fff!important;
+  background:linear-gradient(135deg,#a78bfa 0%,#8b5cf6 48%,#6d35d4 100%)!important;
+  border:1px solid rgba(255,255,255,.72)!important;
+  border-radius:14px!important;
+  box-shadow:0 8px 22px rgba(109,53,212,.25),inset 0 1px rgba(255,255,255,.42),inset 0 -1px rgba(74,31,145,.16)!important;
+  text-shadow:0 1px 2px rgba(54,24,105,.18)!important;
+  transition:transform .2s ease,filter .2s ease,box-shadow .2s ease!important;
+}
+.btn:not(.danger):not(.dangerbtn):hover{
+  filter:brightness(1.07)!important;
+  transform:translateY(-1px)!important;
+  box-shadow:0 11px 26px rgba(109,53,212,.32),inset 0 1px rgba(255,255,255,.48)!important;
+}
+.btn:not(.danger):not(.dangerbtn):active{transform:translateY(0) scale(.985)!important}
+.btn.danger,.btn.dangerbtn{color:#b64b65!important;background:rgba(255,239,244,.82)!important;border-color:rgba(255,255,255,.92)!important;text-shadow:none!important}
+.btn:disabled{opacity:.48!important;filter:saturate(.55)!important;transform:none!important}
+
+/* Apply the same purple finish to the floating navigation's interactive controls. */
+.stepper-center.glass-nav-trigger{
+  color:#fff!important;
+  background:linear-gradient(135deg,#a78bfa 0%,#8b5cf6 48%,#6d35d4 100%)!important;
+  border:1px solid rgba(255,255,255,.78)!important;
+  box-shadow:0 10px 26px rgba(109,53,212,.34),inset 0 1px rgba(255,255,255,.48)!important;
+}
+.stepper-center.glass-nav-trigger[data-glass-ready]{
+  color:#fff!important;background:transparent!important;border-color:transparent!important;box-shadow:none!important;
+}
+.stepper-pages .stepper-page-link.active{
+  color:#fff!important;
+  background:linear-gradient(135deg,#a78bfa,#7138d4)!important;
+  border-color:rgba(255,255,255,.82)!important;
+  box-shadow:0 8px 22px rgba(109,53,212,.30),inset 0 1px rgba(255,255,255,.44)!important;
+}
+.stepper-arrow{
+  color:#7543d4!important;
+  border-color:rgba(255,255,255,.9)!important;
+  box-shadow:0 5px 15px rgba(109,53,212,.10),inset 0 1px white!important;
+}
+
+/* Purple-tinted glass search fields; existing search/filter handlers remain unchanged. */
+.search{
+  border-radius:17px!important;
+}
+.search input,
+input[type="search"],
+.toolbar .search input{
+  color:#30234a!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.78),rgba(244,237,255,.60))!important;
+  border:1px solid rgba(196,173,246,.62)!important;
+  border-radius:16px!important;
+  box-shadow:0 7px 20px rgba(100,67,160,.075),inset 0 1px rgba(255,255,255,.96)!important;
+  -webkit-backdrop-filter:blur(24px) saturate(1.55)!important;
+  backdrop-filter:blur(24px) saturate(1.55)!important;
+  transition:border-color .2s ease,box-shadow .2s ease,background .2s ease!important;
+}
+.search input::placeholder,input[type="search"]::placeholder{color:#9a8bb4!important}
+.search:before{color:#8b5cf6!important}
+.search input:focus,
+input[type="search"]:focus,
+.toolbar .search input:focus{
+  background:rgba(255,255,255,.92)!important;
+  border-color:rgba(139,92,246,.76)!important;
+  box-shadow:0 0 0 4px rgba(139,92,246,.15),0 9px 24px rgba(100,67,160,.10),inset 0 1px white!important;
+  outline:none!important;
+}
+.search:focus-within:before{color:#7138d4!important}
+@media(prefers-reduced-motion:reduce){
+  .btn,.stepper-center.glass-nav-trigger,.search input{transition:none!important}
+}
