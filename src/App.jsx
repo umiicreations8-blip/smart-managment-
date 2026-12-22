@@ -274,7 +274,7 @@ export default function App() {
       {pageSearchHosts.map(({ mount, input, label }, index) => createPortal(
         <GlassSearch
           key={index}
-          label={label}
+          label="Search"
           placeholder={label}
           className="page-glass-search-field w-full"
           material="clear"
