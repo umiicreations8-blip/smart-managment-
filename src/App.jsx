@@ -123,7 +123,7 @@ export default function App() {
       .replace(/<div class="stats" style="display:none">[\s\S]*?<div class="panel itr-dashboard-card"/, '<div class="panel itr-dashboard-card"')
       .replace('<div class="dashgrid" style="display:none">', '<div class="dashgrid dashboard-panels">');
     if (appHost) appHost.innerHTML = dashboardMarkup;
-    const searchHosts = Array.from(document.querySelectorAll('.page .toolbar .search')).map((host, index) => {
+    const searchHosts = Array.from(document.querySelectorAll('.toolbar .search')).map((host, index) => {
       const input = host.querySelector('input');
       if (!input) return null;
       const mount = document.createElement('div');
