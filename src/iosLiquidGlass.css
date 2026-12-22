@@ -733,3 +733,94 @@ body::after{display:none!important;content:none!important}
   outline:0!important;
 }
 .page-stepper::before,.page-stepper::after{display:none!important;content:none!important}
+
+
+/* Remove the outer white tray entirely; keep only the floating purple control. */
+.page-stepper{
+  background:transparent!important;
+  background-image:none!important;
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  padding:0!important;
+}
+.page-stepper::before,
+.page-stepper::after{
+  display:none!important;
+  content:none!important;
+  background:none!important;
+  box-shadow:none!important;
+}
+.page-stepper .stepper-center.glass-nav-trigger{
+  border:0!important;
+  outline:0!important;
+  background:linear-gradient(135deg,#8a63ed 0%,#7139d5 100%)!important;
+  box-shadow:0 12px 30px rgba(88,54,166,.30)!important;
+}
+.page-stepper .stepper-center.glass-nav-trigger::before,
+.page-stepper .stepper-center.glass-nav-trigger::after{
+  display:none!important;
+  content:none!important;
+}
+
+/* Keep only the new GlassSearch mount. Hide every remnant of the legacy
+   magnifier/input wrapper so the old icon cannot sit beside or over the glass. */
+.toolbar .search.has-glass-search{
+  display:block!important;
+  width:100%!important;
+  max-width:520px!important;
+  min-width:0!important;
+  height:52px!important;
+  margin:0!important;
+  padding:0!important;
+  background:transparent!important;
+  background-image:none!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  outline:0!important;
+}
+.toolbar .search.has-glass-search > :not(.page-glass-search-mount){
+  display:none!important;
+}
+.toolbar .search.has-glass-search::before,
+.toolbar .search.has-glass-search::after{
+  display:none!important;
+  content:none!important;
+}
+.toolbar .search.has-glass-search .page-glass-search-mount{
+  display:block!important;
+  width:100%!important;
+  height:52px!important;
+  margin:0!important;
+  padding:0!important;
+}
+.page-glass-search-field{
+  display:block!important;
+  width:100%!important;
+  height:52px!important;
+  max-width:none!important;
+  min-width:0!important;
+}
+.page-glass-search-field [data-glass-host]{
+  width:100%!important;
+  min-height:52px!important;
+  height:52px!important;
+  border-radius:17px!important;
+  background:rgba(239,245,255,.20)!important;
+  border:1px solid rgba(255,255,255,.36)!important;
+  box-shadow:0 8px 24px rgba(39,55,85,.12),inset 0 1px rgba(255,255,255,.45)!important;
+}
+.page-glass-search-field [data-glass-host][data-glass-ready]{
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+@media(max-width:600px){
+  .toolbar .search.has-glass-search,
+  .toolbar .search.has-glass-search .page-glass-search-mount,
+  .page-glass-search-field{width:100%!important;max-width:none!important;height:50px!important}
+  .page-glass-search-field [data-glass-host]{height:50px!important;min-height:50px!important}
+}
