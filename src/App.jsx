@@ -129,11 +129,14 @@ export default function App() {
       const mount = document.createElement('div');
       mount.className = 'page-glass-search-mount';
       mount.dataset.searchIndex = String(index);
-      host.appendChild(mount);
       host.classList.add('has-glass-search');
       input.classList.add('legacy-search-input-hidden');
       input.hidden = true;
       input.setAttribute('aria-hidden', 'true');
+      input.tabIndex = -1;
+      // Remove the legacy wrapper/icon completely. Keep its original input detached
+      // from the visual layout but mounted beside GlassSearch so existing listeners work.
+      host.replaceChildren(mount, input);
       return { mount, input, label: input.getAttribute('aria-label') || input.placeholder || 'Search inventory' };
     }).filter(Boolean);
     setPageSearchHosts(searchHosts);
