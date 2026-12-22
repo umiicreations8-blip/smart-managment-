@@ -435,3 +435,53 @@ input[type="search"]:focus,
 @media(prefers-reduced-motion:reduce){
   .btn,.stepper-center.glass-nav-trigger,.search input{transition:none!important}
 }
+
+
+/* Global multi-layer Liquid Glass command search in the dashboard header. */
+.topbar{flex-wrap:wrap!important}
+.topbar>div:first-child{order:1}
+.global-glass-search{
+  order:2;
+  flex:1 1 260px;
+  min-width:210px;
+  max-width:390px;
+  margin:0 16px;
+  position:relative;
+  z-index:30;
+}
+.topbar .topright{order:3}
+.global-glass-search-field{
+  width:100%!important;
+  max-width:none!important;
+  color:#38245e!important;
+}
+.global-glass-search-field [data-glass-host]{
+  background-color:rgba(139,92,246,.22)!important;
+  background-image:none!important;
+  border:1px solid rgba(196,173,246,.72)!important;
+  border-radius:24px!important;
+  box-shadow:0 9px 24px rgba(100,67,160,.14),inset 0 1px rgba(255,255,255,.78)!important;
+}
+.global-glass-search-field [data-glass-host][data-glass-ready]{
+  background:transparent!important;
+  border-color:transparent!important;
+  box-shadow:none!important;
+}
+.global-glass-search-field [data-glass-host] input{
+  color:#352052!important;
+  caret-color:#7c3aed!important;
+}
+.global-glass-search-field [data-glass-host] input::placeholder{color:rgba(85,62,122,.62)!important}
+.global-glass-search-field [data-glass-host] [data-glass-drop]{
+  color:#7138d4!important;
+}
+@media(max-width:760px){
+  .topbar{align-items:flex-start!important}
+  .global-glass-search{
+    flex:1 0 100%;
+    order:3;
+    max-width:none;
+    margin:10px 0 2px;
+  }
+  .topbar .topright{order:2;margin-left:auto}
+}
