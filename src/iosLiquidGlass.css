@@ -575,3 +575,14 @@ button:disabled{opacity:.48!important;transform:none!important}
 }
 .page-glass-search-field [data-glass-host] input::placeholder{color:rgba(48,59,82,.58)!important}
 .page-glass-search-field [data-glass-drop]{color:#7041c8!important}
+
+
+/* Floating navigation cleanup: hide the side arrows and remove the white rim. */
+.page-stepper{
+  border:0!important;
+  outline:0!important;
+  box-shadow:0 18px 48px rgba(25,42,72,.18)!important;
+}
+.page-stepper::before{display:none!important;content:none!important}
+.page-stepper .stepper-arrow{display:none!important}
+.page-stepper:focus,.page-stepper:focus-visible{outline:0!important}
