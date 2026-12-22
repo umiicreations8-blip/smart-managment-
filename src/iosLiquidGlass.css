@@ -700,3 +700,36 @@ body::after{display:none!important;content:none!important}
   outline:0!important;
   border:0!important;
 }
+
+
+/* Floating navigation: CSS-only purple glass, with no white shader rim or arrow droplet. */
+.page-stepper .stepper-center.glass-nav-trigger{
+  position:relative!important;
+  border:0!important;
+  outline:0!important;
+  background:linear-gradient(135deg,rgba(132,91,235,.96),rgba(104,55,213,.94))!important;
+  color:#fff!important;
+  box-shadow:0 12px 28px rgba(82,48,160,.30),inset 0 1px 0 rgba(255,255,255,.10)!important;
+  padding-right:24px!important;
+}
+.page-stepper .stepper-center.glass-nav-trigger::before,
+.page-stepper .stepper-center.glass-nav-trigger::after{
+  display:none!important;
+  content:none!important;
+}
+.page-stepper .stepper-center.glass-nav-trigger [data-glass-drop],
+.page-stepper .stepper-center.glass-nav-trigger [data-glass-fallback]{
+  display:none!important;
+}
+.page-stepper .stepper-center.glass-nav-trigger:focus,
+.page-stepper .stepper-center.glass-nav-trigger:focus-visible,
+.page-stepper .stepper-center.glass-nav-trigger:active{
+  border:0!important;
+  outline:0!important;
+  box-shadow:0 12px 28px rgba(82,48,160,.30),inset 0 1px 0 rgba(255,255,255,.10)!important;
+}
+.page-stepper{
+  border:0!important;
+  outline:0!important;
+}
+.page-stepper::before,.page-stepper::after{display:none!important;content:none!important}
