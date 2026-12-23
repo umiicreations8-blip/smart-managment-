@@ -459,7 +459,7 @@ tbody tr:hover{background:rgba(215,226,234,.055)!important}
   padding:9px 12px!important;
   gap:12px!important;
   border-radius:24px!important;
-  transition:width .52s cubic-bezier(.18,.86,.25,1),min-height .52s cubic-bezier(.18,.86,.25,1),padding .52s cubic-bezier(.18,.86,.25,1),border-radius .52s ease,box-shadow .45s ease,background .45s ease!important;
+  transition:width .32s cubic-bezier(.18,.86,.25,1),min-height .32s cubic-bezier(.18,.86,.25,1),padding .32s cubic-bezier(.18,.86,.25,1),border-radius .32s ease,box-shadow .3s ease,background .3s ease!important;
   transform:translateX(-50%) scale(.98)!important;
 }
 .page-stepper.is-expanded{
@@ -476,7 +476,7 @@ tbody tr:hover{background:rgba(215,226,234,.055)!important}
 .page-stepper:not(.is-expanded) .stepper-center strong{font-size:13px!important}
 .page-stepper:not(.is-expanded) .stepper-count{font-size:11px!important}
 .page-stepper:not(.is-expanded) .stepper-arrow{width:39px!important;height:39px!important;flex-basis:39px!important;border-radius:14px!important;font-size:27px!important}
-.page-stepper.is-expanded .stepper-label{display:block!important;animation:stepperReveal .38s both}
+.page-stepper.is-expanded .stepper-label{display:block!important;animation:stepperReveal .28s both}
 .page-stepper.is-expanded .stepper-track{height:6px!important;margin-top:8px!important}
 .page-stepper.is-expanded .stepper-arrow{width:54px!important;height:54px!important;flex-basis:54px!important}
 .page-stepper.is-expanded .stepper-center strong{font-size:17px!important}
@@ -508,7 +508,7 @@ tbody tr:hover{background:rgba(215,226,234,.055)!important}
   -webkit-overflow-scrolling:touch;
 }
 .stepper-pages::-webkit-scrollbar{display:none}
-.page-stepper.is-expanded .stepper-pages{display:flex;animation:stepperReveal .32s ease both}
+.page-stepper.is-expanded .stepper-pages{display:flex;animation:stepperReveal .26s ease both}
 .stepper-pages button{
   flex:0 0 auto;padding:8px 13px;border-radius:999px;
   border:1px solid rgba(231,244,255,.18);
@@ -564,7 +564,7 @@ tbody tr:hover{background:rgba(215,226,234,.055)!important}
 }
 .stepper-water-ripple::before,.stepper-water-ripple::after{
   content:"";position:absolute;inset:-7px;border:1px solid rgba(224,240,255,.56);
-  border-radius:50%;animation:waterDropRing .85s ease-out forwards;
+  border-radius:50%;animation:waterDropRing .45s ease-out forwards;
 }
 .stepper-water-ripple::after{inset:-14px;opacity:.55;animation-delay:.08s}
 @keyframes waterDropRing{
@@ -618,11 +618,11 @@ button,.btn{ -webkit-tap-highlight-color:transparent!important }
   border:1px solid rgba(226,244,255,.9)!important;
   background:radial-gradient(circle,rgba(220,243,255,.42),rgba(169,211,255,.16) 48%,transparent 74%)!important;
   box-shadow:0 0 14px rgba(188,222,255,.38),inset 0 0 8px rgba(255,255,255,.28)!important;
-  animation:globalWaterExpand .78s cubic-bezier(.15,.7,.25,1) forwards!important;
+  animation:globalWaterExpand .45s cubic-bezier(.15,.7,.25,1) forwards!important;
 }
 .global-water-ripple::before,.global-water-ripple::after{
   content:"";position:absolute;inset:-8px;border:1px solid rgba(226,242,255,.58);
-  border-radius:50%;animation:globalWaterRing .78s ease-out forwards;
+  border-radius:50%;animation:globalWaterRing .45s ease-out forwards;
 }
 .global-water-ripple::after{inset:-16px;opacity:.55;animation-delay:.06s}
 @keyframes globalWaterExpand{to{transform:translate(-50%,-50%) scale(7)!important;opacity:0}}
