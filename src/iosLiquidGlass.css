@@ -905,3 +905,27 @@ body::after{display:none!important;content:none!important}
   .page-glass-search-field{max-width:none!important;width:100%!important;height:50px!important;min-height:50px!important}
   .page-glass-search-field [data-glass-host]{height:48px!important;min-height:48px!important}
 }
+
+
+/* Unified finishing pass for every page GlassSearch: continuous rounded rim,
+   balanced cool-glass tint, and no bright inset stripe or corner patches. */
+.page-glass-search-field [data-glass-host]{
+  position:relative!important;
+  overflow:visible!important;
+  border-radius:24px!important;
+}
+.page-glass-search-field [data-glass-host]::after{
+  content:""!important;
+  position:absolute!important;
+  inset:0!important;
+  z-index:20!important;
+  display:block!important;
+  pointer-events:none!important;
+  border:1px solid rgba(255,255,255,.68)!important;
+  border-radius:inherit!important;
+  background:transparent!important;
+  box-shadow:0 0 0 1px rgba(91,112,145,.10),0 8px 22px rgba(39,55,85,.10)!important;
+}
+@media(max-width:600px){
+  .page-glass-search-field [data-glass-host]{border-radius:22px!important}
+}
