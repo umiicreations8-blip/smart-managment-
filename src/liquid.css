@@ -75,11 +75,11 @@ body{background:#eaf0fb;overflow-x:hidden}
 .nav button.active span{color:#8fe5dd}
 .sidefoot{border-top:1px solid rgba(255,255,255,.1);padding-top:17px}
 .main{position:relative;z-index:1;padding-bottom:112px}
-.topbar{animation:topbarDrop .72s var(--motion-ease) both}
+.topbar{animation:topbarDrop .4s var(--motion-ease) both}
 @keyframes topbarDrop{from{opacity:0;transform:translateY(-12px);filter:blur(5px)}to{opacity:1;transform:none;filter:blur(0)}}
-.page.active{animation:pageGlassEnter .62s var(--motion-ease) both}
+.page.active{animation:pageGlassEnter .38s var(--motion-ease) both}
 @keyframes pageGlassEnter{from{opacity:0;transform:translate3d(0,18px,0) scale(.994);filter:blur(7px)}to{opacity:1;transform:none;filter:blur(0)}}
-.page.active > .panel,.page.active > .twocol,.page.active > .tablewrap,.page.active > .welcome{animation:contentLift .58s var(--motion-ease) both}
+.page.active > .panel,.page.active > .twocol,.page.active > .tablewrap,.page.active > .welcome{animation:contentLift .36s var(--motion-ease) both}
 .page.active > :nth-child(2){animation-delay:.06s}.page.active > :nth-child(3){animation-delay:.12s}.page.active > :nth-child(4){animation-delay:.18s}
 @keyframes contentLift{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:translateY(0)}}
 .stat,.panel,.alert,.tablewrap{position:relative;isolation:isolate}
