@@ -123,20 +123,27 @@ export default function App() {
       .replace(/<div class="stats" style="display:none">[\s\S]*?<div class="panel itr-dashboard-card"/, '<div class="panel itr-dashboard-card"')
       .replace('<div class="dashgrid" style="display:none">', '<div class="dashgrid dashboard-panels">');
     if (appHost) appHost.innerHTML = dashboardMarkup;
+    const searchProxyInputs = [];
     const searchHosts = Array.from(document.querySelectorAll('.toolbar .search')).map((host, index) => {
       const input = host.querySelector('input');
       if (!input) return null;
       const mount = document.createElement('div');
       mount.className = 'page-glass-search-mount';
       mount.dataset.searchIndex = String(index);
-      host.classList.add('has-glass-search');
+      // Keep the old input only as an invisible compatibility proxy for legacy filters.
+      // It must not remain inside the visible search wrapper, where old CSS can style it.
+      host.classList.remove('search');
+      host.classList.add('has-glass-search', 'toolbar-glass-search');
       input.classList.add('legacy-search-input-hidden');
       input.hidden = true;
       input.setAttribute('aria-hidden', 'true');
+      input.setAttribute('data-legacy-search-proxy', '');
       input.tabIndex = -1;
-      // Remove the legacy wrapper/icon completely. Keep its original input detached
-      // from the visual layout but mounted beside GlassSearch so existing listeners work.
-      host.replaceChildren(mount, input);
+      input.style.display = 'none';
+      searchProxyInputs.push(input);
+      // The visible wrapper contains exactly one control: the new GlassSearch mount.
+      host.replaceChildren(mount);
+      document.body.appendChild(input);
       return { mount, input, label: input.getAttribute('aria-label') || input.placeholder || 'Search inventory' };
     }).filter(Boolean);
     setPageSearchHosts(searchHosts);
@@ -223,6 +230,7 @@ export default function App() {
     const cleanupGsapMotion = installGsapMotion();
     return () => {
       cleanupGsapMotion();
+      searchProxyInputs.forEach(input => input.remove());
       document.removeEventListener('click', excelClickHandler, true);
       window.removeEventListener('error', legacyRuntimeError);
       runtime.remove();
