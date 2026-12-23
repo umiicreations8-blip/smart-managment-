@@ -3,7 +3,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
 
-// Motion is deliberately isolated from inventory, Excel and Firebase logic.
+// Keep motion lightweight: animate transforms and opacity, avoiding expensive blur/shadow filters.
 export function installGsapMotion() {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   let pageContext;
@@ -15,8 +15,6 @@ export function installGsapMotion() {
       pageContext?.revert();
       pageContext = undefined;
 
-      // The legacy dashboard markup is mounted in .react-app-host.
-      // Querying .page.active directly also supports its dynamically added pages.
       const page = document.querySelector('.react-app-host .page.active')
         || document.querySelector('.page.active');
       if (!page || reduced.matches) {
@@ -32,52 +30,52 @@ export function installGsapMotion() {
 
         if (intro) {
           gsap.fromTo(intro,
-            { autoAlpha: 0, y: 34, filter: 'blur(7px)' },
-            { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 0.85, ease: 'power3.out' }
+            { autoAlpha: 0, y: 18 },
+            { autoAlpha: 1, y: 0, duration: 0.42, ease: 'power2.out', overwrite: 'auto' }
           );
         }
 
         if (cards.length) {
           gsap.fromTo(cards,
-            { autoAlpha: 0, y: 48, scale: 0.94, rotateX: 7, transformPerspective: 800 },
+            { autoAlpha: 0, y: 22, scale: 0.985 },
             {
-              autoAlpha: 1, y: 0, scale: 1, rotateX: 0,
-              duration: 0.85, stagger: 0.11, delay: 0.08,
-              ease: 'back.out(1.35)', overwrite: 'auto'
+              autoAlpha: 1, y: 0, scale: 1,
+              duration: 0.46, stagger: 0.055, delay: 0.025,
+              ease: 'power2.out', overwrite: 'auto'
             }
           );
         }
 
         if (panels.length) {
           gsap.fromTo(panels,
-            { autoAlpha: 0, y: 38, scale: 0.975 },
+            { autoAlpha: 0, y: 18 },
             {
-              autoAlpha: 1, y: 0, scale: 1,
-              duration: 0.8, stagger: 0.1, delay: 0.12,
-              ease: 'power3.out', overwrite: 'auto'
+              autoAlpha: 1, y: 0,
+              duration: 0.42, stagger: 0.05, delay: 0.04,
+              ease: 'power2.out', overwrite: 'auto'
             }
           );
         }
 
         if (tables.length) {
           gsap.fromTo(tables,
-            { autoAlpha: 0, y: 24 },
+            { autoAlpha: 0, y: 12 },
             {
               autoAlpha: 1, y: 0,
-              duration: 0.65, stagger: 0.08, delay: 0.18,
+              duration: 0.34, stagger: 0.035, delay: 0.05,
               ease: 'power2.out', overwrite: 'auto'
             }
           );
         }
 
-        // Scroll-linked reveals for longer pages.
+        // Short, one-time reveals for content further down the page.
         page.querySelectorAll('.tablewrap, .panel').forEach((element) => {
           if (element.getBoundingClientRect().top < window.innerHeight * 0.9) return;
           gsap.fromTo(element,
-            { y: 26, autoAlpha: 0.75 },
+            { y: 14, autoAlpha: 0.88 },
             {
-              y: 0, autoAlpha: 1, duration: 0.65, ease: 'power2.out',
-              scrollTrigger: { trigger: element, start: 'top 92%', once: true }
+              y: 0, autoAlpha: 1, duration: 0.38, ease: 'power2.out',
+              scrollTrigger: { trigger: element, start: 'top 94%', once: true }
             }
           );
         });
@@ -87,8 +85,8 @@ export function installGsapMotion() {
     });
   };
 
-  const onPageChange = () => animatePage();
-  const onPreferenceChange = () => animatePage();
+  const onPageChange = animatePage;
+  const onPreferenceChange = animatePage;
 
   const onPointerOver = (event) => {
     if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
@@ -97,11 +95,10 @@ export function installGsapMotion() {
       : null;
     if (!target || target.contains(event.relatedTarget)) return;
     gsap.to(target, {
-      y: -6,
-      scale: target.matches('.btn, .stepper-pages button') ? 1.045 : 1.025,
-      boxShadow: '0 22px 48px rgba(215, 95, 160, 0.18)',
-      duration: 0.28,
-      ease: 'power3.out',
+      y: -3,
+      scale: target.matches('.btn, .stepper-pages button') ? 1.02 : 1.012,
+      duration: 0.16,
+      ease: 'power2.out',
       overwrite: 'auto'
     });
   };
@@ -112,8 +109,8 @@ export function installGsapMotion() {
       : null;
     if (!target || target.contains(event.relatedTarget)) return;
     gsap.to(target, {
-      y: 0, scale: 1, clearProps: 'boxShadow',
-      duration: 0.38, ease: 'elastic.out(1, 0.55)', overwrite: 'auto'
+      y: 0, scale: 1,
+      duration: 0.18, ease: 'power2.out', overwrite: 'auto'
     });
   };
 
