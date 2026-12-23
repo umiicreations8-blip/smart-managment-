@@ -181,9 +181,9 @@ const ARRIVE_CSS = `
 // soft, as deep and as faint, whatever the field's own height (Card casts its in CSS; here the
 // glass casts it, so it follows the droplets too), and it begins right at the field's edge.
 const OPTICS: GlassOptics = {
-  outlineColor: '#000000',
-  outlineAlpha: 0.24,
-  outlineWidth: 1.05,
+  outlineColor: '#ffffff',
+  outlineAlpha: 0.58,
+  outlineWidth: 1.1,
   inner: 0,
   reflection: 0.25,
   caustic: 0.25,
@@ -246,8 +246,8 @@ export function GlassSearch({
   empty = 'No results',
   limit = 50,
   material = 'clear',
-  tint = 0.74,
-  blur = 3.5,
+  tint = 0.62,
+  blur = 4.5,
   optics,
   tempo,
   className = '',
