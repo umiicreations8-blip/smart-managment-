@@ -885,7 +885,7 @@ body::after{display:none!important;content:none!important}
   border:0!important;
   border-radius:18px!important;
   background:rgba(237,244,255,.22)!important;
-  box-shadow:0 8px 24px rgba(39,55,85,.12),inset 0 1px 0 rgba(255,255,255,.38)!important;
+  box-shadow:0 8px 24px rgba(39,55,85,.12)!important;
 }
 .page-glass-search-field [data-glass-host] input{
   display:block!important;
