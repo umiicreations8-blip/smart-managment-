@@ -929,3 +929,32 @@ body::after{display:none!important;content:none!important}
 @media(max-width:600px){
   .page-glass-search-field [data-glass-host]{border-radius:22px!important}
 }
+
+/* Restore the original translucent Liquid Glass treatment on the Excel/PDF import actions.
+   Keep these upload controls neutral glass; do not recolor them blue or purple. */
+#pdfimports .uploadactions .btn,
+#pdfimports .uploadactions button.btn,
+#pdfimports .field input[type="file"]::file-selector-button{
+  min-height:40px!important;
+  color:#52647d!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.76),rgba(231,239,252,.48))!important;
+  border:1px solid rgba(255,255,255,.88)!important;
+  border-radius:999px!important;
+  box-shadow:0 7px 20px rgba(42,63,112,.10),inset 0 1px 0 rgba(255,255,255,.96)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(1.5)!important;
+  backdrop-filter:blur(18px) saturate(1.5)!important;
+  text-shadow:none!important;
+}
+#pdfimports .uploadactions .btn:hover,
+#pdfimports .field input[type="file"]::file-selector-button:hover{
+  color:#435875!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.88),rgba(221,233,250,.62))!important;
+  border-color:rgba(255,255,255,.98)!important;
+  box-shadow:0 10px 24px rgba(42,63,112,.14),inset 0 1px 0 #fff!important;
+  filter:none!important;
+}
+#pdfimports .uploadactions .btn.danger,
+#pdfimports .uploadactions .btn.dangerbtn{
+  color:#ad6573!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.76),rgba(255,232,237,.52))!important;
+}
