@@ -540,7 +540,7 @@ button:disabled{opacity:.48!important;transform:none!important}
 
 /* Page-level search fields: remove the previous purple input skin and use the
    actual multi-layer WebGL Liquid Glass Search component instead. */
-.toolbar .search.has-glass-search{
+.toolbar .toolbar-glass-search.has-glass-search{
   display:block!important;
   width:min(100%,460px)!important;
   min-width:0!important;
@@ -554,8 +554,8 @@ button:disabled{opacity:.48!important;transform:none!important}
   -webkit-backdrop-filter:none!important;
   backdrop-filter:none!important;
 }
-.toolbar .search.has-glass-search::before{display:none!important;content:none!important}
-.toolbar .search.has-glass-search .legacy-search-input-hidden{display:none!important}
+.toolbar .toolbar-glass-search.has-glass-search::before{display:none!important;content:none!important}
+.toolbar .toolbar-glass-search.has-glass-search .legacy-search-input-hidden{display:none!important}
 .page-glass-search-mount,.page-glass-search-field{width:100%!important;max-width:none!important;min-width:0!important}
 .page-glass-search-field [data-glass-host]{
   min-height:48px!important;
@@ -625,7 +625,7 @@ body::after{display:none!important;content:none!important}
 
 /* The previous native input is now hidden at the DOM level by App.jsx.
    Keep the GlassSearch as the only visible control in every page toolbar. */
-.toolbar .search.has-glass-search{
+.toolbar .toolbar-glass-search.has-glass-search{
   display:block!important;
   width:min(100%,520px)!important;
   min-width:0!important;
@@ -637,8 +637,8 @@ body::after{display:none!important;content:none!important}
   border:0!important;
   box-shadow:none!important;
 }
-.toolbar .search.has-glass-search::before{display:none!important}
-.toolbar .search.has-glass-search input.legacy-search-input-hidden{display:none!important}
+.toolbar .toolbar-glass-search.has-glass-search::before{display:none!important}
+.toolbar .toolbar-glass-search.has-glass-search input.legacy-search-input-hidden{display:none!important}
 .page-glass-search-mount,.page-glass-search-field{
   display:block!important;
   width:100%!important;
@@ -666,7 +666,7 @@ body::after{display:none!important;content:none!important}
 .page-glass-search-field [data-glass-host] input::placeholder{color:rgba(56,72,99,.62)!important}
 .page-glass-search-field [data-glass-host] svg{color:#647b9f!important}
 @media(max-width:600px){
-  .toolbar .search.has-glass-search,.page-glass-search-mount,.page-glass-search-field{width:100%!important;max-width:none!important;height:50px!important}
+  .toolbar .toolbar-glass-search.has-glass-search,.page-glass-search-mount,.page-glass-search-field{width:100%!important;max-width:none!important;height:50px!important}
   .page-glass-search-field [data-glass-host]{min-height:50px!important;border-radius:16px!important}
 }
 
@@ -767,7 +767,7 @@ body::after{display:none!important;content:none!important}
 
 /* Keep only the new GlassSearch mount. Hide every remnant of the legacy
    magnifier/input wrapper so the old icon cannot sit beside or over the glass. */
-.toolbar .search.has-glass-search{
+.toolbar .toolbar-glass-search.has-glass-search{
   display:block!important;
   width:100%!important;
   max-width:520px!important;
@@ -782,15 +782,15 @@ body::after{display:none!important;content:none!important}
   box-shadow:none!important;
   outline:0!important;
 }
-.toolbar .search.has-glass-search > :not(.page-glass-search-mount){
+.toolbar .toolbar-glass-search.has-glass-search > :not(.page-glass-search-mount){
   display:none!important;
 }
-.toolbar .search.has-glass-search::before,
-.toolbar .search.has-glass-search::after{
+.toolbar .toolbar-glass-search.has-glass-search::before,
+.toolbar .toolbar-glass-search.has-glass-search::after{
   display:none!important;
   content:none!important;
 }
-.toolbar .search.has-glass-search .page-glass-search-mount{
+.toolbar .toolbar-glass-search.has-glass-search .page-glass-search-mount{
   display:block!important;
   width:100%!important;
   height:52px!important;
@@ -819,8 +819,8 @@ body::after{display:none!important;content:none!important}
   box-shadow:none!important;
 }
 @media(max-width:600px){
-  .toolbar .search.has-glass-search,
-  .toolbar .search.has-glass-search .page-glass-search-mount,
+  .toolbar .toolbar-glass-search.has-glass-search,
+  .toolbar .toolbar-glass-search.has-glass-search .page-glass-search-mount,
   .page-glass-search-field{width:100%!important;max-width:none!important;height:50px!important}
   .page-glass-search-field [data-glass-host]{height:50px!important;min-height:50px!important}
 }
@@ -828,7 +828,7 @@ body::after{display:none!important;content:none!important}
 
 /* Final page-search isolation: keep the original input only as a hidden
    event target for the legacy filter; the visible control is GlassSearch. */
-.toolbar .search.has-glass-search{
+.toolbar .toolbar-glass-search.has-glass-search{
   position:relative!important;
   display:block!important;
   width:100%!important;
@@ -844,9 +844,9 @@ body::after{display:none!important;content:none!important}
   border-radius:0!important;
   box-shadow:none!important;
 }
-.toolbar .search.has-glass-search > input,
-.toolbar .search.has-glass-search input.legacy-search-input-hidden,
-.toolbar .search.has-glass-search > :not(.page-glass-search-mount){
+.toolbar .toolbar-glass-search.has-glass-search > input,
+.toolbar .toolbar-glass-search.has-glass-search input.legacy-search-input-hidden,
+.toolbar .toolbar-glass-search.has-glass-search > :not(.page-glass-search-mount){
   display:none!important;
   visibility:hidden!important;
   opacity:0!important;
@@ -859,9 +859,9 @@ body::after{display:none!important;content:none!important}
   margin:0!important;
   border:0!important;
 }
-.toolbar .search.has-glass-search::before,
-.toolbar .search.has-glass-search::after{display:none!important;content:none!important}
-.toolbar .search.has-glass-search .page-glass-search-mount{
+.toolbar .toolbar-glass-search.has-glass-search::before,
+.toolbar .toolbar-glass-search.has-glass-search::after{display:none!important;content:none!important}
+.toolbar .toolbar-glass-search.has-glass-search .page-glass-search-mount{
   display:block!important;
   position:relative!important;
   width:100%!important;
@@ -900,8 +900,8 @@ body::after{display:none!important;content:none!important}
 }
 .page-glass-search-field [data-glass-host] input::placeholder{color:transparent!important}
 @media(max-width:600px){
-  .toolbar .search.has-glass-search,
-  .toolbar .search.has-glass-search .page-glass-search-mount,
+  .toolbar .toolbar-glass-search.has-glass-search,
+  .toolbar .toolbar-glass-search.has-glass-search .page-glass-search-mount,
   .page-glass-search-field{max-width:none!important;width:100%!important;height:50px!important;min-height:50px!important}
   .page-glass-search-field [data-glass-host]{height:48px!important;min-height:48px!important}
 }
