@@ -182,12 +182,12 @@ const ARRIVE_CSS = `
 // glass casts it, so it follows the droplets too), and it begins right at the field's edge.
 const OPTICS: GlassOptics = {
   outlineColor: '#ffffff',
-  outlineAlpha: 0.58,
-  outlineWidth: 1.1,
+  outlineAlpha: 0,
+  outlineWidth: 0,
   inner: 0,
-  reflection: 0.25,
-  caustic: 0.25,
-  rim: 0.75,
+  reflection: 0.22,
+  caustic: 0.2,
+  rim: 0.38,
   mirror: 0.25,
   saturation: 2,
   shadow: 1.74,
