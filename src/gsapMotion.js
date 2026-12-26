@@ -31,7 +31,7 @@ export function installGsapMotion() {
         if (intro) {
           gsap.fromTo(intro,
             { autoAlpha: 0, y: 18 },
-            { autoAlpha: 1, y: 0, duration: 0.42, ease: 'power2.out', overwrite: 'auto' }
+            { autoAlpha: 1, y: 0, duration: 0.10, ease: 'power2.out', overwrite: 'auto' }
           );
         }
 
@@ -40,7 +40,7 @@ export function installGsapMotion() {
             { autoAlpha: 0, y: 22, scale: 0.985 },
             {
               autoAlpha: 1, y: 0, scale: 1,
-              duration: 0.46, stagger: 0.055, delay: 0.025,
+              duration: 0.10, stagger: 0.012, delay: 0,
               ease: 'power2.out', overwrite: 'auto'
             }
           );
@@ -51,7 +51,7 @@ export function installGsapMotion() {
             { autoAlpha: 0, y: 18 },
             {
               autoAlpha: 1, y: 0,
-              duration: 0.42, stagger: 0.05, delay: 0.04,
+              duration: 0.10, stagger: 0.012, delay: 0,
               ease: 'power2.out', overwrite: 'auto'
             }
           );
@@ -62,7 +62,7 @@ export function installGsapMotion() {
             { autoAlpha: 0, y: 12 },
             {
               autoAlpha: 1, y: 0,
-              duration: 0.34, stagger: 0.035, delay: 0.05,
+              duration: 0.09, stagger: 0.01, delay: 0,
               ease: 'power2.out', overwrite: 'auto'
             }
           );
@@ -74,7 +74,7 @@ export function installGsapMotion() {
           gsap.fromTo(element,
             { y: 14, autoAlpha: 0.88 },
             {
-              y: 0, autoAlpha: 1, duration: 0.38, ease: 'power2.out',
+              y: 0, autoAlpha: 1, duration: 0.10, ease: 'power2.out',
               scrollTrigger: { trigger: element, start: 'top 94%', once: true }
             }
           );
@@ -103,7 +103,7 @@ export function installGsapMotion() {
       rotationY: gsap.utils.clamp(-6, 6, x * 12),
       transformPerspective: 950,
       transformOrigin: 'center center',
-      duration: 0.24,
+      duration: 0.09,
       ease: 'power2.out',
       overwrite: 'auto'
     });
@@ -114,7 +114,7 @@ export function installGsapMotion() {
     gsap.to(target, {
       rotationX: 0,
       rotationY: 0,
-      duration: 0.42,
+      duration: 0.10,
       ease: 'power3.out',
       overwrite: 'auto'
     });
@@ -129,7 +129,7 @@ export function installGsapMotion() {
     gsap.to(target, {
       y: -3,
       scale: target.matches('.btn, .stepper-pages button') ? 1.02 : 1.012,
-      duration: 0.16,
+      duration: 0.08,
       ease: 'power2.out',
       overwrite: 'auto'
     });
@@ -142,7 +142,7 @@ export function installGsapMotion() {
     if (!target || target.contains(event.relatedTarget)) return;
     gsap.to(target, {
       y: 0, scale: 1,
-      duration: 0.18, ease: 'power2.out', overwrite: 'auto'
+      duration: 0.08, ease: 'power2.out', overwrite: 'auto'
     });
     resetTilt(target);
   };
