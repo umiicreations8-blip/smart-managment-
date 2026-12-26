@@ -1083,3 +1083,19 @@ body::after{display:none!important;content:none!important}
 @media(prefers-reduced-motion:reduce){
   .page,.page.active,.page-stepper,.panel,.stat,.btn{animation:none!important;transition:none!important}
 }
+
+/* Final fast-interaction pass: shorten remaining one-shot UI motion only.
+   Keep ambient wallpaper drift, progress shimmer and the WebGL glass material intact. */
+.liquid-toast,
+.liquid-modal,
+.liquid-modal-backdrop{
+  animation-duration:.10s!important;
+  transition-duration:.10s!important;
+}
+.page-glass-search-field [data-glass-host],
+.page-glass-search-field [data-glass-host] *{
+  transition-duration:.12s!important;
+}
+.stepper-finger{
+  animation-duration:.9s!important;
+}
