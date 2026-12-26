@@ -1099,3 +1099,31 @@ body::after{display:none!important;content:none!important}
 .stepper-finger{
   animation-duration:.9s!important;
 }
+
+
+/* Ultra-fast interaction pass: 10–20ms feedback.
+   Ambient wallpaper, progress shimmer and glass-material rendering stay untouched. */
+:where(button,a,[role="button"],input,select,textarea,
+  .btn,.panel,.stat,.alert,tbody tr,.tablewrap,
+  .toolbar-glass-search,.page-glass-search-field,
+  .stepper-arrow,.page-stepper .stepper-pages button,
+  .scroll-reveal,.page.active,.page.active > *,
+  .detected-row-shortcut,.itr-dashboard-card){
+  transition-duration:15ms!important;
+}
+:where(.page.active,.page.active > *,tbody tr:nth-child(-n+12),
+  .scroll-reveal,.pdfDetectedCounts .stat,
+  .liquid-toast,.liquid-modal,.liquid-modal-backdrop,
+  .stepper-water-ripple,.global-water-ripple,
+  .page-glass-search-field [data-glass-arrive]){
+  animation-duration:15ms!important;
+}
+.page-glass-search-field [data-glass-host],
+.page-glass-search-field [data-glass-host] *{
+  transition-duration:15ms!important;
+}
+.stepper-water-ripple,.global-water-ripple,
+.stepper-water-ripple::before,.stepper-water-ripple::after,
+.global-water-ripple::before,.global-water-ripple::after{
+  animation-duration:20ms!important;
+}
