@@ -1127,3 +1127,105 @@ body::after{display:none!important;content:none!important}
 .global-water-ripple::before,.global-water-ripple::after{
   animation-duration:20ms!important;
 }
+
+
+/* Rebuild the backdrop as a luminous, flowing Liquid Glass atmosphere.
+   Remove the static blossom photo and restore layered pearl, blush, lilac and aqua light. */
+html,body,#root{
+  background:#f4edf5!important;
+  background-image:
+    radial-gradient(ellipse at 12% 18%,rgba(255,255,255,.98) 0%,rgba(255,255,255,0) 36%),
+    radial-gradient(ellipse at 84% 12%,rgba(245,183,213,.66) 0%,rgba(245,183,213,0) 38%),
+    radial-gradient(ellipse at 82% 84%,rgba(165,225,224,.58) 0%,rgba(165,225,224,0) 42%),
+    radial-gradient(ellipse at 28% 88%,rgba(201,184,244,.52) 0%,rgba(201,184,244,0) 40%),
+    linear-gradient(135deg,#fff8fc 0%,#f0eaf8 48%,#eaf8f7 100%)!important;
+  background-attachment:fixed!important;
+}
+body{
+  position:relative!important;
+  isolation:isolate!important;
+}
+body::after{
+  content:""!important;
+  display:block!important;
+  position:fixed!important;
+  inset:-4%!important;
+  z-index:-1!important;
+  pointer-events:none!important;
+  background:
+    radial-gradient(ellipse at 18% 24%,rgba(255,255,255,.76),transparent 27%),
+    radial-gradient(ellipse at 78% 28%,rgba(255,185,218,.34),transparent 32%),
+    radial-gradient(ellipse at 68% 78%,rgba(133,220,213,.30),transparent 34%),
+    radial-gradient(ellipse at 35% 86%,rgba(184,166,240,.27),transparent 32%),
+    linear-gradient(115deg,rgba(255,255,255,.10),rgba(255,255,255,0) 42%,rgba(255,255,255,.22));
+  filter:blur(22px) saturate(1.18)!important;
+  transform:translate3d(0,0,0)!important;
+}
+.ambient-scene{
+  position:fixed!important;
+  inset:0!important;
+  z-index:0!important;
+  overflow:hidden!important;
+  pointer-events:none!important;
+  opacity:1!important;
+  background:
+    radial-gradient(ellipse at 12% 16%,rgba(255,255,255,.46),transparent 34%),
+    radial-gradient(ellipse at 88% 24%,rgba(255,193,222,.28),transparent 38%),
+    radial-gradient(ellipse at 70% 88%,rgba(139,222,215,.22),transparent 40%)!important;
+}
+.ambient-scene::before{
+  content:""!important;
+  position:absolute!important;
+  inset:-34%!important;
+  display:block!important;
+  opacity:.44!important;
+  background:
+    repeating-linear-gradient(118deg,transparent 0 112px,rgba(255,255,255,.34) 113px,transparent 116px 224px),
+    linear-gradient(118deg,transparent 25%,rgba(255,255,255,.26) 43%,transparent 58%)!important;
+  filter:blur(1px)!important;
+  animation:liquidGlassCurtain 30s ease-in-out infinite alternate!important;
+}
+.ambient-scene::after{
+  content:""!important;
+  display:block!important;
+  position:absolute!important;
+  inset:-20%!important;
+  opacity:.62!important;
+  background:
+    radial-gradient(ellipse at 22% 35%,rgba(255,255,255,.64),transparent 25%),
+    radial-gradient(ellipse at 78% 30%,rgba(248,167,205,.30),transparent 30%),
+    radial-gradient(ellipse at 66% 78%,rgba(112,207,204,.24),transparent 31%),
+    radial-gradient(ellipse at 30% 82%,rgba(181,158,237,.24),transparent 28%)!important;
+  filter:blur(38px)!important;
+  animation:liquidGlassBloom 24s ease-in-out infinite alternate!important;
+}
+.ambient-blob{
+  opacity:.56!important;
+  filter:blur(84px) saturate(1.35)!important;
+  mix-blend-mode:screen!important;
+}
+.blob-a{
+  background:radial-gradient(circle,rgba(255,255,255,.86),rgba(255,205,226,.30) 48%,transparent 72%)!important;
+}
+.blob-b{
+  background:radial-gradient(circle,rgba(129,220,214,.46),rgba(194,180,245,.18) 54%,transparent 74%)!important;
+}
+.blob-c{
+  background:radial-gradient(circle,rgba(214,184,242,.44),rgba(255,255,255,.18) 52%,transparent 74%)!important;
+}
+.ambient-grid{opacity:.025!important}
+.cursor-light{
+  background:radial-gradient(circle,rgba(255,255,255,.68),rgba(247,177,211,.12) 40%,transparent 72%)!important;
+}
+@keyframes liquidGlassCurtain{
+  0%{transform:translate3d(-2%,-1%,0) rotate(-5deg) scale(1)}
+  100%{transform:translate3d(3%,2%,0) rotate(-2deg) scale(1.06)}
+}
+@keyframes liquidGlassBloom{
+  0%{transform:translate3d(-2%,1%,0) scale(.96)}
+  50%{transform:translate3d(1%,-2%,0) scale(1.04)}
+  100%{transform:translate3d(3%,2%,0) scale(1)}
+}
+@media(prefers-reduced-motion:reduce){
+  .ambient-scene::before,.ambient-scene::after{animation:none!important}
+}
