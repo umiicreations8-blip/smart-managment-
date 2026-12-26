@@ -1072,20 +1072,12 @@ body::after{display:none!important;content:none!important}
 .side.open{
   transition-duration: .08s!important;
 }
-.page-stepper,
-.page-stepper::before,
-.page-stepper::after,
 .page-stepper.is-expanded .stepper-label,
 .page-stepper.is-expanded .stepper-pages,
 .stepper-water-ripple,
 .global-water-ripple,
 .global-water-ripple::before,
-.global-water-ripple::after,
-.liquid-toast,
-.liquid-modal-backdrop,
-.liquid-modal,
-.cloudprogress i,
-.cloudprogress i::after{
+.global-water-ripple::after{
   animation-duration: .10s!important;
 }
 @media(prefers-reduced-motion:reduce){
