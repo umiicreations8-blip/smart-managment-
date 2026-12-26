@@ -121,8 +121,8 @@ const DROPLETS = 4
 export const SEARCH_QUICK = {
   opening: { mass: 1, stiffness: 980, damping: 62 },
   closing: { mass: 1, stiffness: 1250, damping: 76 },
-  rowMs: 120,
-  rowBackMs: 100,
+  rowMs: 15,
+  rowBackMs: 12,
 }
 
 export const SEARCH = {
@@ -621,7 +621,7 @@ export function GlassSearch({
           </div>
           <div ref={body}>
             {/* The line under the field goes with the last letter: it fades, it does not wait for the glass to shut. */}
-            {(open || leaving) && <div aria-hidden className={`mx-4 h-px bg-current/10 transition-opacity duration-200 ease-out ${open ? 'opacity-100' : 'opacity-0'}`} />}
+            {(open || leaving) && <div aria-hidden className={`mx-4 h-px bg-current/10 transition-opacity duration-[15ms] ease-out ${open ? 'opacity-100' : 'opacity-0'}`} />}
             {(open || leaving) && shown.chips.length > 1 && (
               <div className="flex gap-1.5 overflow-x-auto px-3 pt-2.5 [scrollbar-width:none]">
                 {shown.chips.map((l) => (
