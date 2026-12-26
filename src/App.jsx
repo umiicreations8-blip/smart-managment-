@@ -6,6 +6,7 @@ import legacyLogic from './legacy.js?raw';
 import slowMovingMarkup from './slowMovingPage.html?raw';
 import { installGsapMotion } from './gsapMotion.js';
 import DashboardGlassMounts from './components/DashboardGlassMounts.jsx';
+import GlassButtonMounts from './components/GlassButtonMounts.jsx';
 import { GlassActionButton, GlassButton } from '@/components/liquid-glass';
 import { GlassSearch } from '@/components/liquid-glass/glass-search';
 
@@ -281,7 +282,7 @@ export default function App() {
         <span className="ambient-blob blob-c" /><span className="ambient-grid" />
       </div>
       <div className="cursor-light" aria-hidden="true" />
-      <div className="react-app-host" /><DashboardGlassMounts />
+      <div className="react-app-host" /><DashboardGlassMounts /><GlassButtonMounts />
       {pageSearchHosts.map(({ mount, input, label }, index) => createPortal(
         <GlassSearch
           key={index}
