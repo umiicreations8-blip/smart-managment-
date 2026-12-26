@@ -1041,3 +1041,53 @@ body::after{display:none!important;content:none!important}
   border-color:transparent!important;
   box-shadow:none!important;
 }
+
+
+/* FAST MOTION PASS — keep the existing Liquid Glass materials and visuals,
+   but make page changes and everyday interactions respond immediately. */
+.page,
+.page.active{
+  animation-duration: .08s!important;
+}
+.page-stepper,
+.page-stepper.is-expanded,
+.page-stepper .stepper-pages button,
+.panel,
+.stat,
+.btn,
+.nav button,
+.toolbar,
+.tablewrap,
+.search input,
+.page-glass-search-field [data-glass-host],
+#root .react-app-host #pdfimports .uploadactions button.btn,
+.itr-dashboard-card,
+.dashboard-kpis .stat,
+#pdfDetectedCounts .detected-row-shortcut,
+.modern-bar-track i,
+.dash-chart-fill,
+.barfill,
+.scroll-reveal,
+.side,
+.side.open{
+  transition-duration: .08s!important;
+}
+.page-stepper,
+.page-stepper::before,
+.page-stepper::after,
+.page-stepper.is-expanded .stepper-label,
+.page-stepper.is-expanded .stepper-pages,
+.stepper-water-ripple,
+.global-water-ripple,
+.global-water-ripple::before,
+.global-water-ripple::after,
+.liquid-toast,
+.liquid-modal-backdrop,
+.liquid-modal,
+.cloudprogress i,
+.cloudprogress i::after{
+  animation-duration: .10s!important;
+}
+@media(prefers-reduced-motion:reduce){
+  .page,.page.active,.page-stepper,.panel,.stat,.btn{animation:none!important;transition:none!important}
+}
