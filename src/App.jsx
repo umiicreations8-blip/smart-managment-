@@ -265,7 +265,7 @@ export default function App() {
 
   useEffect(() => {
     if (!barExpanded || barHovered) return;
-    const collapseTimer = window.setTimeout(() => setBarExpanded(false), 2800);
+    const collapseTimer = window.setTimeout(() => setBarExpanded(false), 1400);
     return () => window.clearTimeout(collapseTimer);
   }, [barExpanded, barHovered, activePage]);
 
