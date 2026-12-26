@@ -998,3 +998,46 @@ body::after{display:none!important;content:none!important}
   background:rgba(239,247,255,.24)!important;
   border-color:rgba(255,255,255,.68)!important;
 }
+
+
+/* Upload actions: same clear-glass surface as the floating navigation buttons. */
+#root .react-app-host #pdfimports .uploadactions button.btn,
+#root .react-app-host #pdfimports .uploadactions button.btn.primary,
+#root .react-app-host #pdfimports .uploadactions button.btn.danger,
+#root .react-app-host #pdfimports .uploadactions button.btn.dangerbtn{
+  color:#34445e!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.46),rgba(216,230,249,.20))!important;
+  border:1px solid rgba(255,255,255,.55)!important;
+  border-radius:999px!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.8),0 4px 12px rgba(37,55,84,.07)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(1.5)!important;
+  backdrop-filter:blur(18px) saturate(1.5)!important;
+  text-shadow:none!important;
+  transition:transform .32s cubic-bezier(.2,.8,.2,1),background .32s ease,box-shadow .32s ease!important;
+}
+#root .react-app-host #pdfimports .uploadactions button.btn:hover{
+  color:#2d405c!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.68),rgba(220,234,252,.36))!important;
+  border-color:rgba(255,255,255,.78)!important;
+  box-shadow:0 8px 20px rgba(37,55,84,.11),inset 0 1px rgba(255,255,255,.94)!important;
+  transform:translateY(-2px)!important;
+  filter:none!important;
+}
+#root .react-app-host #pdfimports .uploadactions button.btn:active{
+  transform:scale(.975)!important;
+}
+/* Once WebGL is drawing, let its canvas provide the actual refractive glass,
+   exactly as it does on the floating bar's GlassButton controls. */
+#root .react-app-host #pdfimports .uploadactions button.btn[data-glass-ready]{
+  color:inherit!important;
+  background:transparent!important;
+  border-color:transparent!important;
+  box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+#root .react-app-host #pdfimports .uploadactions button.btn[data-glass-ready]:hover{
+  background:transparent!important;
+  border-color:transparent!important;
+  box-shadow:none!important;
+}
