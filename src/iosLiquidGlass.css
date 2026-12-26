@@ -958,3 +958,43 @@ body::after{display:none!important;content:none!important}
   color:#ad6573!important;
   background:linear-gradient(145deg,rgba(255,255,255,.76),rgba(255,232,237,.52))!important;
 }
+
+
+/* FINAL OVERRIDE — Excel upload buttons must stay Liquid Glass, never solid red/blue.
+   Apply to both primary read actions and danger/delete actions without changing handlers. */
+#root .react-app-host #pdfimports .uploadactions button.btn,
+#root .react-app-host #pdfimports .uploadactions button.btn.primary,
+#root .react-app-host #pdfimports .uploadactions button.btn.danger,
+#root .react-app-host #pdfimports .uploadactions button.btn.dangerbtn{
+  color:#40516b!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.62),rgba(218,231,250,.28))!important;
+  background-color:rgba(232,241,255,.22)!important;
+  border:1px solid rgba(255,255,255,.76)!important;
+  border-radius:999px!important;
+  box-shadow:0 8px 24px rgba(35,54,88,.12),inset 0 1px 0 rgba(255,255,255,.88),inset 0 -1px 0 rgba(122,151,194,.12)!important;
+  -webkit-backdrop-filter:blur(24px) saturate(1.65)!important;
+  backdrop-filter:blur(24px) saturate(1.65)!important;
+  text-shadow:none!important;
+  transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s ease,background .28s ease!important;
+}
+#root .react-app-host #pdfimports .uploadactions button.btn:hover{
+  color:#304663!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.82),rgba(210,228,251,.48))!important;
+  border-color:rgba(255,255,255,.96)!important;
+  box-shadow:0 13px 30px rgba(35,54,88,.17),inset 0 1px 0 #fff,0 0 18px rgba(190,216,250,.22)!important;
+  transform:translateY(-2px)!important;
+  filter:none!important;
+}
+#root .react-app-host #pdfimports .uploadactions button.btn:active{
+  transform:translateY(0) scale(.975)!important;
+  box-shadow:0 4px 12px rgba(35,54,88,.12),inset 0 2px 8px rgba(90,120,165,.10)!important;
+}
+#root .react-app-host #pdfimports .uploadactions button.btn[data-glass-ready]{
+  background:rgba(225,237,255,.10)!important;
+  border-color:rgba(255,255,255,.30)!important;
+  box-shadow:0 8px 22px rgba(35,54,88,.12),inset 0 1px rgba(255,255,255,.36)!important;
+}
+#root .react-app-host #pdfimports .uploadactions button.btn[data-glass-ready]:hover{
+  background:rgba(239,247,255,.24)!important;
+  border-color:rgba(255,255,255,.68)!important;
+}
