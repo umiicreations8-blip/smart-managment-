@@ -3,8 +3,9 @@ import { createRoot } from 'react-dom/client';
 import { createPortal } from 'react-dom';
 import { GlassLayer } from './liquid-glass/glass-layer';
 
-// Enhance legacy upload action buttons in place. Keeping the original button nodes
-// preserves Excel readers, delegated click handlers, inline actions and form semantics.
+// Use the same clear-glass material and default hover/pull behaviour as the
+// floating navigation's GlassButton, while preserving the legacy button nodes
+// and their existing Excel upload / delete event handlers.
 const BUTTON_SELECTOR = '.react-app-host .uploadactions button.btn:not([data-no-glass]):not([data-glass-host])';
 
 export default function GlassButtonMounts() {
@@ -26,23 +27,10 @@ export default function GlassButtonMounts() {
           button.style.isolation = 'isolate';
           button.style.overflow = 'hidden';
         }
+        // These are the exact defaults used inside the floating bar's GlassButton:
+        // clear material, 0.6 tint, live hover swelling and elastic pointer pull.
         portals.push(createPortal(
-          <GlassLayer
-            material="clear"
-            tint={0.18}
-            blur={0}
-            live={false}
-            swell={true}
-            pull={true}
-            optics={{
-              refraction: 1.35,
-              dispersion: 0.12,
-              rim: 1.2,
-              reflection: 1.15,
-              bevel: 1.12,
-              saturation: 1.08
-            }}
-          />,
+          <GlassLayer material="clear" />,
           button,
           'liquid-glass-upload-button-' + index
         ));
