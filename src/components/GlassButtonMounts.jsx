@@ -3,9 +3,9 @@ import { createRoot } from 'react-dom/client';
 import { createPortal } from 'react-dom';
 import { GlassLayer } from './liquid-glass/glass-layer';
 
-// Enhance existing native buttons in place. This preserves legacy onclick handlers,
-// form submit semantics, upload readers and delegated event listeners.
-const BUTTON_SELECTOR = 'button:not([data-no-glass])';
+// Enhance legacy upload action buttons in place. Keeping the original button nodes
+// preserves Excel readers, delegated click handlers, inline actions and form semantics.
+const BUTTON_SELECTOR = '.react-app-host .uploadactions button.btn:not([data-no-glass]):not([data-glass-host])';
 
 export default function GlassButtonMounts() {
   useEffect(() => {
@@ -44,7 +44,7 @@ export default function GlassButtonMounts() {
             }}
           />,
           button,
-          'liquid-glass-button-' + index
+          'liquid-glass-upload-button-' + index
         ));
       });
       root.render(portals);
