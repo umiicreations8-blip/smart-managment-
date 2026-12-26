@@ -119,10 +119,10 @@ const DROPLETS = 4
  * 640 ms and 1.6 s by default); the text's room follows the droplets over 250 ms and 200.
  */
 export const SEARCH_QUICK = {
-  opening: { mass: 1, stiffness: 545, damping: 47 },
-  closing: { mass: 1, stiffness: 841, damping: 58 },
-  rowMs: 250,
-  rowBackMs: 200,
+  opening: { mass: 1, stiffness: 980, damping: 62 },
+  closing: { mass: 1, stiffness: 1250, damping: 76 },
+  rowMs: 120,
+  rowBackMs: 100,
 }
 
 export const SEARCH = {
